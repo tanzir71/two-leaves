@@ -56,3 +56,4 @@ export const DAY={durationS:1200,startHour:10}
 export const BOATS={tourist_nouka:[8,60,1.8],dingi:[2.4,80,1],engine_nouka:[7,55,2],haor_houseboat:[6,35,3.5]} as const
 export const SAIL={sideDrag:2.5,routeLookM:10,cruiseM:6,groundM:3,quietS:3,noiseM:25,spotM:14}
 export const JOB={weighS:20,boardS:.6,arrivalMs:2.2}
+export const CHANNEL={cellM:4,marginM:96,heapRangeM:160,heapGapM:28,digS:2,reachM:10}

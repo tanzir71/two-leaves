@@ -23,3 +23,11 @@ Done. The seeded board, stages, map, pay, bus, tea work, fares and ferry trips a
 Decisions. Press J for the local board, even away from its sign. T offers steering help on marked routes. The board draws replacement offers from later rerolls while some job types are hidden. Transfers between the local board, ghat and rows are automatic. Short boat routes currently make a single round trip.
 
 Next. Stone recovery, guarding, keepers and reports.
+
+## 4. Guard white stone beds and return hidden loads
+
+Done. Added water routing, night watch, whistle, keeper-only hook, blocking, retrieval, lamp, marks, job loss, morning report and daytime recovery. Started a three-boat watch at Sada Pathor with two keepers and no console errors.
+
+Decisions. Shallow bank heaps are reached from the boat. E digs, F carries and G loads. Crew are seated at model sockets. The watch uses the supplied rules with a seasonal flood fill. Boat tags point to the closest loaded boat.
+
+Next. Crew shifts, weather and the changing year.

@@ -53,8 +53,9 @@ export const summary = (run:Run, when = 0) => ({ id: `${run.seed}:${run.stats.jo
 import type {Place} from '../world/map'
 import type {Job,Context} from './generator'
 import type {Frame} from '../render/view'
+import type {Watch} from '../sim/stones'
 import type {Shift} from '../sim/tea'
 type Start={seed:string,season:string,who?:string,cards?:string[]}
-export type Run=Omit<ReturnType<typeof baseRun>,'recent'|'job'|'sim'|'pose'|'safePose'|'over'>&{recent:Context['recent'],job:Job|null,sim:Shift|null,pose:Frame|null,safePose:Frame|null,over:{siteId:number}|null}
+export type Run=Omit<ReturnType<typeof baseRun>,'recent'|'job'|'sim'|'pose'|'safePose'|'over'>&{recent:Context['recent'],job:Job|null,sim:Shift|Watch|null,pose:Frame|null,safePose:Frame|null,over:{siteId:number}|null}
 export const newRun=(o:Start):Run=>baseRun(o)
 export type Row=ReturnType<typeof summary>

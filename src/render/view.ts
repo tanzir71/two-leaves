@@ -7,8 +7,10 @@ import type {MapData,Region} from '../world/map'
 import {VIEW} from '../tuning'
 import {load} from './terrain.js'
 import {roadLevel,type Travel} from '../sim/road'
+import type {Watch} from '../sim/stones'
+import type {Recovery} from '../sim/channel'
 import type {Trip} from '../sim/boat'
-export type Frame=Travel&{trip?:Trip,elapsed?:number,calm?:number,season:string,shift?:Shift,clock:number}
+export type Frame=Travel&{trip?:Trip,watch?:Watch,recovery?:Recovery,lamp?:boolean,keepers?:number,visitors?:number,elapsed?:number,calm?:number,season:string,shift?:Shift,clock:number}
 export type Prop=[string,number,number,number?,number?,number?]
 type Batch={scene:T.Group,bindings:{b:{age:number},m:T.InstancedMesh,i:number,state:string}[]}
 export class View{
@@ -20,6 +22,18 @@ export class View{
  player!:T.Object3D
  actors=new Map<string,T.Object3D>()
  active=new Set<string>()
+ crew(obj:T.Object3D,name:string,count:number){
+ if(!obj.children.length||obj.userData.crew===name+count)return
+ obj.userData.crew=name+count
+ for(let i=0;i<count;i++){
+ const socket=obj.getObjectByName('cargo_'+i)||obj.getObjectByName('crew_'+i)
+ void person({who:name,sit:true,s:1}).then((o:T.Object3D)=>{
+ o.position.y=-.9
+ if(!socket)o.position.z=i*1.4-count*.7
+ ;(socket||obj).add(o)
+ })
+ }
+ }
  async actor(key:string,model:string){
  const obj=await person({who:model})
  if(!this.active.has(key)){this.actors.delete(key);return}
@@ -60,7 +74,7 @@ export class View{
  const props:Prop[]=[['job_board',bx+3,bz-3,45,1.3],['tea_stall',bx-8,bz-6,35],['cng_pump',bx+9,bz-4,20]]
  if(home.id===0)props.push(['keane_bridge',home.x+2,home.z+4,0,.86,-1.5],['clock_tower',home.x-9,home.z-35,60,1.25],['market_stalls',home.x+24,home.z-44,30])
  
- const batch:Batch=await terrain(w,{x,z,size,mood:'day',people:[{x:p.x-x,z:p.z-z}],props},p.shift)
+ const batch:Batch=await terrain(w,{x,z,size,mood:p.watch?'night':'day',people:[{x:p.x-x,z:p.z-z}],props},p.shift)
  if(id!==this.generation){disposeScene(batch.scene);return}
  if(this.batch){this.scene.remove(this.batch.scene);disposeScene(this.batch.scene)}
  this.x=x;this.z=z;this.region=w;this.batch=batch;this.scene.add(batch.scene);this.busy=false;this.lastLeaf=-1
@@ -76,9 +90,21 @@ export class View{
  for(const [id,a] of this.actors)if(!this.active.has(id))a.visible=false
  if(p.mode==='boat'&&p.trip){
  const b=p.trip
- this.show('my',b.model,x,Math.sin(t*2)*.035,z,p.yaw)
+ const hull=this.show('my',b.model,x,Math.sin(t*2)*.035,z,p.yaw)
+ if(p.keepers||p.visitors)this.crew(hull,p.keepers?'keeper':'tourist_man',Math.min(4,p.keepers||p.visitors||0))
  b.others.forEach((a,i)=>{if(Math.hypot(x-a.x,z-a.z)<90)this.show('river'+i,a.model,a.x,0,a.z,a.yaw)})
  }
+ if(p.watch){
+ for(const a of p.watch.boats)if(a.state!=='gone'&&a.state!=='wait'){
+ const dst=a.state==='run'||a.state==='flee'?{x:p.watch.exits[a.exit][0],z:p.watch.exits[a.exit][1]}:p.watch.beds[a.bed]
+ const obj=this.show('raid'+a.id,'barki',a.x,0,a.z,Math.atan2(dst.x-a.x,dst.z-a.z))
+ const load=obj.getObjectByName('load');if(load)load.visible=a.load>2
+ this.crew(obj,'thief',2)
+ }
+ p.watch.sunk.forEach((a,i)=>this.show('sunken'+i,'stone_heap',a.x,-.3,a.z,0))
+ }
+ if(p.recovery)p.recovery.heaps.forEach((a,i)=>{if(i>=p.recovery!.index)this.show('heap'+i,'sand_mound',a.x,0,a.z,0)})
+
  const o=this.player;o.visible=p.mode==='foot';o.position.set(x,base,z);o.rotation.y=p.yaw
  const swing=Math.sin(t*10)*Math.min(1,p.speed)*.55
  for(const a of ['l','r']){
@@ -92,7 +118,8 @@ export class View{
  for(const b of this.batch!.bindings){const s=stateOf(b.b.age);if(b.state!==s){
  b.m.setColorAt(b.i,leafColors[s]); b.m.instanceColor!.needsUpdate=true;b.state=s}}
  }
- const M=MOOD.day,L=this.sun,ax=Math.round(x*10)/10,az=Math.round(z*10)/10
+ U.uSL.value.set(x,z,0,p.watch&&p.lamp?1:0);U.uSLr.value=p.watch?.lampM||0
+ const M=p.watch?MOOD.night:MOOD.day,L=this.sun,ax=Math.round(x*10)/10,az=Math.round(z*10)/10
  L.color.set(M.sun);L.intensity=M.sunI;L.position.set(ax+M.dir[0]*160,base+M.dir[1]*160,az+M.dir[2]*160);L.target.position.set(ax,base,az)
  this.hemi.color.set(M.sky);this.hemi.groundColor.set(M.ground);this.hemi.intensity=M.hemiI
  U.uTime.value=t;U.uFocus.value.set(x,0,z);U.uFog.value.set(view*1.4,view*2);U.uFogC.value.set(M.fog);U.uTint.value.fromArray(M.tint);this.scene.background=U.uFogC.value
