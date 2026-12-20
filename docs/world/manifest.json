@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "worldM": [
+  15360,
+  13312
+ ],
+ "chunkM": 1024,
+ "cells": 128,
+ "gutter": 1,
+ "cellM": 8,
+ "planes": [
+  "dry",
+  "flood",
+  "ground",
+  "height"
+ ],
+ "heightStepM": 0.4,
+ "scale": {
+  "countryside": "1 game m = 10 real m",
+  "places": "about 1 game m = 3.3 real m at the centre"
+ },
+ "corner": {
+  "lon": 90.955,
+  "lat": 25.262
+ }
+}

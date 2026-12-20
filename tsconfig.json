@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2023","module":"ESNext","lib":["DOM","DOM.Iterable","ES2023"],"moduleResolution":"bundler","allowJs":true,"noEmit":true,"strict":true,"skipLibCheck":true,"types":["vite/client"]},"include":["src"]}
