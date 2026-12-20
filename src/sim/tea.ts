@@ -26,16 +26,16 @@ export function beat(S:Shift) { const R = TEA.rhythm, d = S.t - S.beat.last, off
 const rhythm = (S:Shift) => (S.t - S.beat.last > TEA.rhythm.beatS * 2 ? 1 : Math.min(TEA.rhythm.cap, 1 + TEA.rhythm.step * S.beat.run));
 
 /** input: { x, z, plucking, pace } pace is 0 standing, 1 at a full walk. Returns what happened this step, for sound and the small numbers. */
-export function stepShift(S:Shift, dt:number, input:{x:number,z:number,plucking:boolean,pace:number}) {
+export function stepShift(S:Shift, dt:number, input:{x:number,z:number,plucking:boolean,pace:number,tired?:boolean}) {
   const ev = {crew:0, plucked: 0, kg: 0, horn: false, rain: false, full: false }; if (S.over) return ev; S.t += dt;
   if (S.rainAtS && !S.wet && S.t >= S.rainAtS) { S.wet = true; ev.rain = true; }
   const grow = dt / TEA.growS * (S.wet ? TEA.rainGrow : 1); for (const b of S.bushes) b.age = Math.min(TEA.oldest, b.age + grow);
   const B = S.basket, room = S.capacityKg - inBasket(S);
   if (input.plucking && room > 0.02) {
-    S.hands += dt * TEA.perSecond * rhythm(S);
+    S.hands += dt * TEA.perSecond * rhythm(S)*(input.tired?.75:1);
     while (S.hands >= 1) { S.hands -= 1; const b = nearest(S, input.x, input.z, TEA.reachM, (q) => q.age >= TEA.freshAt); if (!b) { S.hands = 0; break; } const l = leafOn(b.age), keep = 1 - TEA.miss * Math.min(1, input.pace || 0); B.fine += l.fine * keep; B.coarse += l.coarse * keep; b.age = 0.05 + (1 - keep) * 0.5; ev.plucked++; ev.kg += (l.fine + l.coarse) * keep; if (inBasket(S) >= S.capacityKg) { ev.full = true; break; } }
   }
-  if (S.crew) for (let k = 0; k < S.crew; k++) { const c = (S.crewHands ||= Array(S.crew).fill(0)); c[k] += dt * 0.55; if (c[k] >= 1) { c[k] -= 1; const b = nearest(S, input.x + Math.cos(k * 2.1) * 6, input.z + Math.sin(k * 2.1) * 6, 5, (q) => q.age >= TEA.freshAt && q.age <= TEA.coarseAt + 0.1); if (b) { const l = leafOn(b.age); S.weighed.fine += l.fine; S.weighed.coarse += l.coarse; b.age = 0.05; ev.crew = (ev.crew || 0) + l.fine + l.coarse; } } }   // the crew carry their own leaf to the scale
+  if (S.crew) for (let k = 0; k < S.crew; k++) { const c = (S.crewHands ||= Array(S.crew).fill(0)); c[k] += dt * 0.55; if (c[k] >= 1) { c[k] -= 1; const b = nearest(S, S.workers?.[k]?.x ?? input.x + Math.cos(k * 2.1) * 6, S.workers?.[k]?.z ?? input.z + Math.sin(k * 2.1) * 6, 5, (q) => q.age >= TEA.freshAt && q.age <= TEA.coarseAt + 0.1); if (b) { const l = leafOn(b.age); S.weighed.fine += l.fine; S.weighed.coarse += l.coarse; b.age = 0.05; ev.crew = (ev.crew || 0) + l.fine + l.coarse; } } }   // the crew carry their own leaf to the scale
   if (inBasket(S) > 0.05) { B.ageS += dt; if (B.ageS > TEA.wiltAfterS) B.spoiled = Math.min(0.5, B.spoiled + TEA.wiltPerS * dt); }
   if (S.t >= S.shiftS) { S.over = true; ev.horn = true; }
   return ev;
@@ -51,4 +51,4 @@ export function slip(S:Shift) {
 }
 type Bush={x:number,z:number,s:number,row:number,age:number}
 type ShiftOptions={seed:string,sections:{x:number,z:number,rot:number}[],weigh:number[],kg:number,shiftS?:number,crew?:number,capacityKg?:number,rainAtS?:number|null,twists?:string[],season?:string,steady?:number}
-export type Shift=ReturnType<typeof newShift>&{crewHands?:number[]}
+export type Shift=ReturnType<typeof newShift>&{crewHands?:number[],pick?:{x:number,z:number},workers?:{x:number,z:number,yaw:number}[]}

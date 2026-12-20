@@ -14,11 +14,11 @@ export function title(saved:Run|null,persist:boolean){
  ${persist?'':P.body('Storage unavailable. This visit cannot be saved.','must')}</div></div>
  <span class="credit mut">${GAME.credit}</span></div>`)
 }
-export function fresh(season:string,who:string,seed:string,saved:boolean){
- menu(head('New run')+P.body('Start by Keane Bridge in Sylhet.','mutp')+group(...['woman','man'].map(k=>btn('who-'+k,k==='woman'?'Sari':'Lungi',who===k?'teal':'ink')))+group(...YEAR.order.map(k=>btn('season-'+k,k[0].toUpperCase()+k.slice(1),season===k?'teal':'ink')))+`<label class="col g4">Seed <input id="seed" maxlength="36" class="p-slot t-title" value="${esc(seed)}"></label>`+(saved?P.body('Starting archives the current run.','mutp'):'')+group(btn('start','Begin','mustard'),btn('title','Back')))
+export function fresh(season:string,who:string,seed:string,saved:boolean,wild=true){
+ menu(head('New run')+P.body('Start by Keane Bridge in Sylhet.','mutp')+group(...['woman','man'].map(k=>btn('who-'+k,k==='woman'?'Sari':'Lungi',who===k?'teal':'ink')))+group(...YEAR.order.map(k=>btn('season-'+k,k[0].toUpperCase()+k.slice(1),season===k?'teal':'ink')))+`<label class="col g4">Seed <input id="seed" maxlength="36" class="p-slot t-title" value="${esc(seed)}"></label>`+(saved?P.body('Starting archives the current run.','mutp'):'')+btn('wild','Leeches and snakes · '+(wild?'On':'Off'))+group(btn('start','Begin','mustard'),btn('title','Back')))
 }
-export function paused(r:Run,persistent:boolean){
- menu(head('Paused')+P.body(persistent?'Saved on this device.':'Storage unavailable. Export before leaving.')+P.row('Good name',r.lives+' / 3')+P.row('Taka',r.money)+P.row('Seed',esc(r.seed))+group(btn('play','Keep playing','mustard'),btn('quit','Save and quit'))+group(btn('data','Saves'),btn('end','End run')))
+export function paused(r:Run,persistent:boolean,wild=true){
+ menu(head('Paused')+P.body(persistent?'Saved on this device.':'Storage unavailable. Export before leaving.')+P.row('Good name',r.lives+' / 3')+P.row('Taka',r.money)+P.row('Seed',esc(r.seed))+group(btn('play','Keep playing','mustard'),btn('quit','Save and quit'))+btn('wild','Leeches and snakes · '+(wild?'On':'Off'))+group(btn('data','Saves'),btn('end','End run')))
 }
 export function stall(r:Run,note=''){
  menu(head('Tea stall & pump')+P.row('Taka',r.money)+P.body(note||'One cup gives you steady hands for three minutes.','mutp')+group(...(['tea','meal','water','gasPerFill','repair'] as const).map((k,i)=>btn('care-'+k,['Tea','Meal','Water','Gas','Repair'][i]+' · '+CARE[k])))+btn('play','Back','mustard'))

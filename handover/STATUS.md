@@ -31,3 +31,11 @@ Done. Added water routing, night watch, whistle, keeper-only hook, blocking, ret
 Decisions. Shallow bank heaps are reached from the boat. E digs, F carries and G loads. Crew are seated at model sockets. The watch uses the supplied rules with a seasonal flood fill. Boat tags point to the closest loaded boat.
 
 Next. Crew shifts, weather and the changing year.
+
+## 5. Call a picking crew and follow the seasons
+
+Done. Big flush offers, call the crew with C, rain and wet leaf, heat, removable leeches and a wildlife toggle. Season changes rebuild the map after eight jobs. Played the spring shift without console errors.
+
+Decisions. The crew credits leaf directly at the scale as in tea.js, with workers walking to each called location. Sun drains energy across the garden. Lighting currently changes by time of day.
+
+Next. Nature trips, postcards, tools, remaining twists and local landmarks.

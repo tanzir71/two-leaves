@@ -1,3 +1,4 @@
+import {clock} from '../sim/weather'
 import type {Run} from '../jobs/run'
 import type {Travel} from '../sim/road'
 import * as P from './parts.js'
@@ -26,8 +27,8 @@ export function teaHud(p:Point,S:Shift,w:Region,show:boolean,msg:string,r?:Run){
  const weighing=S.over
  const phase=(S.t-S.beat.last)%TEA.rhythm.beatS/TEA.rhythm.beatS
  const section=closest(p,w.near.sections||[]),tip=near&&kg>0
- pads([tip?'e':'t',tip?'Tip':'Scale'],['f','Pluck'])
- return P.place(w.near.en,section?'Section '+(w.near.sections!.indexOf(section)+1)+' · Fresh leaf is pale':'Return to the garden',w.near.bn)
+ pads(...S.crew?[['c','Call']]:[],[tip?'e':'t',tip?'Tip':'Scale'],['f','Pluck'])
+ return P.place(w.near.en,section?'Section '+(w.near.sections!.indexOf(section)+1)+(S.wet?' · Rain':S.crew?' · C to call '+S.crew+' pickers':' · Fresh leaf is pale'):'Return to the garden',w.near.bn)
  +P.score((r?.score||0)+Math.floor(total*12),r?.streak.toFixed(1)||'1.0')
  +P.task((r?.jobIndex||0)+1,weighing?'Tip your basket':'Pluck '+S.target+' kg',weighing?'Scale '+way(p,S.weigh)+' · '+time(20-((p as Travel&{elapsed:number}).elapsed||0)):'Horn in '+time(S.shiftS-S.t),[total.toFixed(1)+' kg',total/S.target])
  +P.state({meters:[r?.needs.energy??1],v:kg.toFixed(1),unit:'of '+S.capacityKg+' kg',gauge:['basket',kg/S.capacityKg,C.mint],note:kg?'Scale '+way(p,S.weigh):'Hold F beside a pale bush'})
@@ -47,7 +48,7 @@ export function driveHud(p:Travel,r:Run,w:Region,msg:string,close:boolean,servic
  const prompt=car?'Step out':close?'Drive':'CNG '+way(p,p.car)
  const note=boat?'W · Throttle   S · Brake':n.vehicle<=0?'Repair · '+Math.ceil(15-p.repair)+' s':n.fuel<=0?'Space · Ask for fuel':service?'R · Tea stall & pump':prompt
  if(!boat)pads(...service?[['r','Stall']]:[],...can?[['e',car?'Exit':'Drive']]:[],...car?[[' ','Horn'],['w','Gas']]:[])
- return P.place(w.near.en,p.season+' · '+r.money+' taka',w.near.bn)+P.score(r.score,r.streak.toFixed(1))+task+
+ return P.place(w.near.en,p.season+' · '+clock(p.clock)+' · '+r.money+' taka',w.near.bn)+P.score(r.score,r.streak.toFixed(1))+task+
  P.state({meters:[n.energy,n.fuel,n.vehicle],v:Math.round(Math.abs(p.speed)*3.6),unit:'km/h',speed:Math.abs(p.speed)*6,note,low:Math.min(n.vehicle,n.energy,n.fuel)<.2})+P.keys(boat?[['A D','Steer'],['T','Follow route'],['M','Map']]:[car?['W S','Gas / brake']:['WASD','Walk'],can?['E',prompt]:['Shift','Run'],service?['R','Stall']:['Esc','Pause']])+mini(p,w,goal,more)+notice(msg)
 }
 import {point} from '../world/map'

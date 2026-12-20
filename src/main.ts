@@ -22,6 +22,7 @@ import {offersFor,seasonOf,toolAdds} from './jobs/run'
 import {launch,sample,sail,routeAhead} from './sim/boat'
 import type {Job} from './jobs/generator'
 import {JOB,PACE,MOVE,TEA,VIEW,CARE,ROADWAY} from './tuning'
+import {moveCrew,conditions} from './sim/weather'
 import {Channel} from './sim/channel'
 import {newWatch,report,stepWatch,share,boatSpeed} from './sim/stones'
 import {CHANNEL,STONE} from './tuning'
@@ -37,6 +38,7 @@ class Game{
  r!:Run
  ready=false;quick=false;live=false
  ox=0;oz=0;remainder=0;hudAt=0;guide=false;msg='';until=0
+ wild=this.store.settings().wild!==false
  who='woman';season='spring';seed=newSeed();row!:Row;persist=this.store.persistent
  constructor(public map:MapData){this.view=new View(map)}
  async start(){
@@ -78,11 +80,11 @@ class Game{
  const saved=r.pose?.border?r.safePose:r.pose
  this.p=saved?{...saved,shift:r.sim&&'bushes' in r.sim?r.sim:undefined,watch:r.sim&&'boats' in r.sim?r.sim:undefined}:{x:pos.x+2,z:pos.z,yaw:1,speed:0,clock:0,season:r.season,mode:'foot',traffic:[],car:{...pos,yaw:-2.75,speed:0},cool:0,repair:0,border:0,steady:0}
  if(quick&&start)Object.assign(this.p,{x:start.x+2,z:start.z+2,season:'spring',shift:newShift({seed:r.seed,sections:site.sections!,weigh:site.weigh!,season:'spring',kg:MOVE.firstKg})})
- this.route();await this.view.picker(r.who)
+ this.sanitize();this.route();await this.view.picker(r.who)
  await this.enter()
  }
  pause(){this.save();if(this.quick)menu(screens.head('Practice paused')+button('play','Keep playing','mustard')+button('title','Title'))
- else screens.paused(this.r,this.persist)}
+ else screens.paused(this.r,this.persist,this.wild)}
  end(){
  this.row=summary(this.r,Date.now());this.store.addRun(this.row);this.store.clearRun()
  this.live=this.ready=false;screens.share(this.row,true)
@@ -95,12 +97,17 @@ class Game{
  if(a==='chart'){chart(this.map.places,p,this.path,this.stageNow||this.view.region.near);return}
  if(a==='abandon'){this.complete(false);return}
  if(a==='stage'){this.advance();return}
- if(a==='new'||a.startsWith('season-')||a.startsWith('who-')||a==='replay'){
+ if(a==='wild'){
+ this.wild=!this.wild;this.store.saveSettings({...this.store.settings(),wild:this.wild})
+ if(this.live){if(!this.wild){this.p.leech=0;this.sanitize();this.until=0}this.pause();return}
+ a='newOptions'
+ }
+ if(a==='newOptions'||a==='new'||a.startsWith('season-')||a.startsWith('who-')||a==='replay'){
  if(a==='new')this.seed=newSeed()
  else if(a==='replay'){this.seed=this.row.seed;this.season=this.row.season}
  else{this.seed=(element('seed') as HTMLInputElement).value
- if(a.startsWith('season-'))this.season=a.slice(7);else this.who=a.slice(4)}
- screens.fresh(this.season,this.who,this.seed,!!this.store.loadRun());return
+ if(a.startsWith('season-'))this.season=a.slice(7);else if(a.startsWith('who-'))this.who=a.slice(4)}
+ screens.fresh(this.season,this.who,this.seed,!!this.store.loadRun(),this.wild);return
  }
  if(a.startsWith('row-')){this.row=this.store.runs()[+a.slice(4)];screens.share(this.row);return}
  if(a.startsWith('care-')){
@@ -134,6 +141,13 @@ class Game{
  path:number[][]=[]
  offers:Job[]=[]
  get stageNow(){return this.r?.job?.stages[this.r.stage]}
+ sanitize(){
+ if(this.wild)return
+ for(const j of [...this.offers,this.r.job])if(j){
+ j.twists=j.twists.filter(t=>t!=='leeches')
+ for(const s of j.stages)if(s.p.kinds)s.p.kinds=s.p.kinds.map(k=>k==='snake'?'egret':k)
+ }
+ }
  jobs(){
  const r=this.r
  if(!r.job){
@@ -141,10 +155,10 @@ class Game{
  const list=offersFor(this.map.places,r)
  for(let i=1;i<=12;i++)list.push(...offersFor(this.map.places,{...r,reroll:r.reroll+i}))
  this.offers=[]
- for(const j of list)if(['tea','ride','ferry','raid','stones'].includes(j.type)&&!this.offers.some(o=>o.type===j.type))this.offers.push(j)
+ for(const j of list)if(['tea','ride','ferry','raid','stones','flush'].includes(j.type)&&!this.offers.some(o=>o.type===j.type))this.offers.push(j)
  this.offers=this.offers.slice(0,3)
  }
- board(r,this.offers)
+ this.sanitize();board(r,this.offers)
  }
  route(){
  const s=this.stageNow,r=this.r
@@ -172,7 +186,8 @@ class Game{
  if(s.kind==='shift'){
  const sections=q.sections.map(n=>site.sections![n]),a=sections[0]
  Object.assign(p,{mode:'foot',x:a.x+2,z:a.z+2,traffic:[]})
- p.shift=newShift({seed:j.id,sections,weigh:site.weigh!,season:p.season,kg:q.kg,shiftS:q.shiftS,twists:j.twists,capacityKg:TEA.basketKg+toolAdds(r,'basket'),steady:p.steady?CARE.steadyHands:1})
+ p.shift=newShift({seed:j.id,sections,weigh:site.weigh!,season:p.season,kg:q.kg,shiftS:q.shiftS,twists:j.twists,capacityKg:TEA.basketKg+toolAdds(r,'basket'),steady:p.steady?CARE.steadyHands:1,crew:q.crew,rainAtS:q.rainAtS})
+ if(j.twists.includes('rain'))p.shift.wet=true
  }else if(s.kind==='drive'){
  Object.assign(p,p.car,{mode:'cng'})
  }else if(s.kind==='board'&&site.ghat&&j.type!=='ride'&&j.type!=='trail'&&j.type!=='flush'){
@@ -198,7 +213,7 @@ class Game{
  complete(win:boolean){
  const p=this.p,r=this.r,j=r.job!,S=p.shift,site=this.map.places[win?j.site:this.view.region.near.id]
  const night=p.watch?report(p.watch):null
- if(night&&!night.won)win=false
+ if(night&&!night.won||j.type==='flush'&&S&&slip(S).kg<S.target)win=false
  const data=night|| (S?slip(S):{result:p.calm??1,cft:p.recovery?.returned??0})
  const reward=win?act.complete(r,data):null
  if(!win)act.fail(r)
@@ -319,6 +334,8 @@ class Game{
  update(){
  const [h,v]=axis(),p=this.p,r=this.r,w=this.view.region,S=p.shift
  p.clock+=dt
+ conditions(p,r,p.clock,dt,this.wild,tapped('e'),this.say)
+ if(S?.wet)p.rain=true
  if(!this.quick){
  if(tapped('j')){this.jobs();return}
  if(tapped('m')){this.action('chart');return}
@@ -352,10 +369,13 @@ class Game{
  return
  }
  if(S.over)return
+ S.steady=p.steady?CARE.steadyHands:1
+ moveCrew(S,p,tapped('c'),dt)
+ if(can(r).callCrew&&tapped('c'))this.say('Crew called to this row')
  if(tapped('t'))this.guide=!this.guide
  if(tapped('f'))beat(S)
  if(tapped('e')&&dist(p,S.weigh)<MOVE.scaleM){this.say('Weighed '+tip(S).toFixed(1)+' kg');this.guide=false}
- const ev=stepShift(S,dt,{x:p.x,z:p.z,plucking:held('f')||S.t-S.beat.last<.32,pace:p.speed/TEA.walkMs})
+ const ev=stepShift(S,dt,{tired:r.needs.energy<=0,x:p.x,z:p.z,plucking:held('f')||S.t-S.beat.last<.32,pace:p.speed/TEA.walkMs})
  if(ev.horn){tone();if(r.job){this.advance();return}menu(receipt(S)+screens.group(button('again','Again','mustard'),button('title','Title')))}
  }
  hud(){

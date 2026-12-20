@@ -7,10 +7,12 @@ import type {MapData,Region} from '../world/map'
 import {VIEW} from '../tuning'
 import {load} from './terrain.js'
 import {roadLevel,type Travel} from '../sim/road'
+import {hour,type Weather} from '../sim/weather'
+import {WEATHER} from '../tuning'
 import type {Watch} from '../sim/stones'
 import type {Recovery} from '../sim/channel'
 import type {Trip} from '../sim/boat'
-export type Frame=Travel&{trip?:Trip,watch?:Watch,recovery?:Recovery,lamp?:boolean,keepers?:number,visitors?:number,elapsed?:number,calm?:number,season:string,shift?:Shift,clock:number}
+export type Frame=Travel&Weather&{trip?:Trip,watch?:Watch,recovery?:Recovery,lamp?:boolean,keepers?:number,visitors?:number,elapsed?:number,calm?:number,season:string,shift?:Shift,clock:number}
 export type Prop=[string,number,number,number?,number?,number?]
 type Batch={scene:T.Group,bindings:{b:{age:number},m:T.InstancedMesh,i:number,state:string}[]}
 export class View{
@@ -19,6 +21,7 @@ export class View{
  camera=new T.OrthographicCamera(-1,1,1,-1,1,900)
  sun=new T.DirectionalLight()
  hemi=new T.HemisphereLight()
+ rain=rainLines()
  player!:T.Object3D
  actors=new Map<string,T.Object3D>()
  active=new Set<string>()
@@ -56,6 +59,7 @@ export class View{
  Object.assign(this.sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:420})
  this.sun.shadow.bias=-.0006;this.sun.shadow.normalBias=.12
  this.scene.add(this.sun,this.sun.target,this.hemi)
+ this.scene.add(this.rain)
  this.resize();addEventListener('resize',()=>this.resize())
  }
  resize(){this.renderer.setSize(innerWidth,innerHeight);this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))}
@@ -94,6 +98,14 @@ export class View{
  if(p.keepers||p.visitors)this.crew(hull,p.keepers?'keeper':'tourist_man',Math.min(4,p.keepers||p.visitors||0))
  b.others.forEach((a,i)=>{if(Math.hypot(x-a.x,z-a.z)<90)this.show('river'+i,a.model,a.x,0,a.z,a.yaw)})
  }
+ this.rain.visible=!!p.rain
+ if(p.rain)this.rain.position.set(x,base+18-(t*18)%30,z)
+ p.shift?.workers?.forEach((a,i)=>{
+ const o=this.show('picker'+i,i%2?'picker_man':'picker_woman_b',a.x,w.height(a.x,a.z),a.z,a.yaw,1.2)
+ const arm=o.getObjectByName('arm_l')
+ if(arm)arm.rotation.x=-1.2+Math.sin(t*9+i)*.4
+ })
+
  if(p.watch){
  for(const a of p.watch.boats)if(a.state!=='gone'&&a.state!=='wait'){
  const dst=a.state==='run'||a.state==='flee'?{x:p.watch.exits[a.exit][0],z:p.watch.exits[a.exit][1]}:p.watch.beds[a.bed]
@@ -119,13 +131,24 @@ export class View{
  b.m.setColorAt(b.i,leafColors[s]); b.m.instanceColor!.needsUpdate=true;b.state=s}}
  }
  U.uSL.value.set(x,z,0,p.watch&&p.lamp?1:0);U.uSLr.value=p.watch?.lampM||0
- const M=p.watch?MOOD.night:MOOD.day,L=this.sun,ax=Math.round(x*10)/10,az=Math.round(z*10)/10
+ const h=hour(t)
+ const M=p.watch||p.night?MOOD.night:p.rain?MOOD.storm:p.fog?MOOD.fogm:h<5||h>19?MOOD.night:h<7?MOOD.dawn:h>17?MOOD.dusk:MOOD.day,L=this.sun,ax=Math.round(x*10)/10,az=Math.round(z*10)/10
  L.color.set(M.sun);L.intensity=M.sunI;L.position.set(ax+M.dir[0]*160,base+M.dir[1]*160,az+M.dir[2]*160);L.target.position.set(ax,base,az)
  this.hemi.color.set(M.sky);this.hemi.groundColor.set(M.ground);this.hemi.intensity=M.hemiI
- U.uTime.value=t;U.uFocus.value.set(x,0,z);U.uFog.value.set(view*1.4,view*2);U.uFogC.value.set(M.fog);U.uTint.value.fromArray(M.tint);this.scene.background=U.uFogC.value
+ U.uTime.value=t;U.uFocus.value.set(x,0,z);U.uFog.value.set(view*(p.fog?.55:1.4),view*(p.fog?1.35:2));U.uFogC.value.set(M.fog);U.uTint.value.fromArray(M.tint).multiply(p.season==='winter'?winter:p.season==='monsoon'?monsoon:normal);this.scene.background=U.uFogC.value
  cam.left=-view*k/2;cam.right=-cam.left;cam.top=view/2;cam.bottom=-cam.top;cam.updateProjectionMatrix()
  cam.position.set(x+210,base+210,z+210);cam.lookAt(x,base,z)
  this.renderer.render(this.scene,cam)
  }
 }
 const leafColors={fresh:new T.Color(TEA.fresh),coarse:new T.Color(TEA.coarse),plucked:new T.Color(TEA.plucked)}
+const normal=new T.Vector3(1,1,1),winter=new T.Vector3(1,.96,.89),monsoon=new T.Vector3(.95,1,.98)
+function rainLines(){
+ const pos=[]
+ for(let j=0;j<WEATHER.rainDrops;j++){
+ const x=(j*37.7)%94-47,z=(j*53.3)%96-48,y=(j*17.9)%60-30
+ pos.push(x,y,z,x-.35,y-2.1,z-.15)
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ return new T.LineSegments(g,new T.LineBasicMaterial({color:'#dfe9ea',opacity:.45,transparent:true}))
+}
