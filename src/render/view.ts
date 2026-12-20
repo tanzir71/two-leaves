@@ -7,12 +7,15 @@ import type {MapData,Region} from '../world/map'
 import {VIEW} from '../tuning'
 import {load} from './terrain.js'
 import {roadLevel,type Travel} from '../sim/road'
+import type {Nature} from '../sim/outing'
+import {dress} from './places'
+import {heightAt} from './look.js'
 import {hour,type Weather} from '../sim/weather'
 import {WEATHER} from '../tuning'
 import type {Watch} from '../sim/stones'
 import type {Recovery} from '../sim/channel'
 import type {Trip} from '../sim/boat'
-export type Frame=Travel&Weather&{trip?:Trip,watch?:Watch,recovery?:Recovery,lamp?:boolean,keepers?:number,visitors?:number,elapsed?:number,calm?:number,season:string,shift?:Shift,clock:number}
+export type Frame=Nature&{trip?:Trip,watch?:Watch,recovery?:Recovery,lamp?:boolean,keepers?:number,visitors?:number,elapsed?:number,calm?:number,season:string,shift?:Shift,clock:number}
 export type Prop=[string,number,number,number?,number?,number?]
 type Batch={scene:T.Group,bindings:{b:{age:number},m:T.InstancedMesh,i:number,state:string}[]}
 export class View{
@@ -73,12 +76,13 @@ export class View{
  async rebuild(p:Frame){
  const id=++this.generation;this.busy=true
  const x=Math.round(p.x/14)*14,z=Math.round(p.z/14)*14,size=p.mode==='cng'?272:p.mode==='boat'?196:140
- const w=await this.world.region(x,z,330,p.season)
+ const w=await this.world.region(x,z,330,p.season,[],p.shallow?3:0)
  const home=w.near,[bx,bz]=home.board
  const props:Prop[]=[['job_board',bx+3,bz-3,45,1.3],['tea_stall',bx-8,bz-6,35],['cng_pump',bx+9,bz-4,20]]
+ dress(home,w,x,z,props)
  if(home.id===0)props.push(['keane_bridge',home.x+2,home.z+4,0,.86,-1.5],['clock_tower',home.x-9,home.z-35,60,1.25],['market_stalls',home.x+24,home.z-44,30])
  
- const batch:Batch=await terrain(w,{x,z,size,mood:p.watch?'night':'day',people:[{x:p.x-x,z:p.z-z}],props},p.shift)
+ const batch:Batch=await terrain(w,{x,z,size,water:home.key==='lalakhal'?'lalakhal':home.key==='niladri'?'quarry':home.key==='madhabpur'?'lake':undefined,waves:p.storm?1.1:undefined,mood:p.watch?'night':'day',people:[{x:p.x-x,z:p.z-z}],props},p.shift)
  if(id!==this.generation){disposeScene(batch.scene);return}
  if(this.batch){this.scene.remove(this.batch.scene);disposeScene(this.batch.scene)}
  this.x=x;this.z=z;this.region=w;this.batch=batch;this.scene.add(batch.scene);this.busy=false;this.lastLeaf=-1
@@ -95,9 +99,15 @@ export class View{
  if(p.mode==='boat'&&p.trip){
  const b=p.trip
  const hull=this.show('my',b.model,x,Math.sin(t*2)*.035,z,p.yaw)
+ if(p.storm){hull.position.y=heightAt(x,z,t,1.1);hull.rotation.z=.12*Math.sin(t*1.8)}
+ else hull.rotation.z=0
  if(p.keepers||p.visitors)this.crew(hull,p.keepers?'keeper':'tourist_man',Math.min(4,p.keepers||p.visitors||0))
  b.others.forEach((a,i)=>{if(Math.hypot(x-a.x,z-a.z)<90)this.show('river'+i,a.model,a.x,0,a.z,a.yaw)})
  }
+ if(p.animal&&!p.spooked)this.show('watch',p.trip?.model==='dingi'?'egret':'whistling_duck',p.animal.x,0,p.animal.z,1,1.8)
+ if(p.snake)this.show('trail','green_snake',p.snake.x,w.height(p.snake.x,p.snake.z)+.25,p.snake.z,1)
+ p.walkers?.forEach((q,i)=>this.show('walker'+i,i%2?'tourist_man':'tourist_woman',q.x,roadLevel(w,q.x,q.z),q.z,q.yaw))
+ if(p.watch?.truck?.state==='loading'){const truck=p.watch.beds[p.watch.truck.bed];this.show('waiting','truck',truck.x+truck.r,0,truck.z,2)}
  this.rain.visible=!!p.rain
  if(p.rain)this.rain.position.set(x,base+18-(t*18)%30,z)
  p.shift?.workers?.forEach((a,i)=>{

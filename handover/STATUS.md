@@ -39,3 +39,11 @@ Done. Big flush offers, call the crew with C, rain and wet leaf, heat, removable
 Decisions. The crew credits leaf directly at the scale as in tea.js, with workers walking to each called location. Sun drains energy across the garden. Lighting currently changes by time of day.
 
 Next. Nature trips, postcards, tools, remaining twists and local landmarks.
+
+## 6. Explore all 24 places and collect postcards
+
+Done. All ten job families use the original generator. Added quiet spotting, waves, bailing, walkers, tools, local props, terrain border markers, twists, album and travel. Opened an existing watch and the album without console errors.
+
+Decisions. Outside a job, the album offers a free eight-second bus journey to a viewpoint. Some species share the available bird models. Walkers use direct following. Flood detours, wind, traffic and several hazard warnings are simplified. Stamp details stay in settings. The water map and movement apply the shallow twist together.
+
+Next. Offline caching, settings, music, effects, interface and rendering work.

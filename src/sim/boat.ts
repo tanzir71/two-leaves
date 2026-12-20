@@ -25,6 +25,10 @@ export function routeAhead(p:Point,path:number[][],look=SAIL.routeLookM){
 export function launch(site:Place,type:string):Trip{
  const path=site.boat?.p||[[site.ghat!.x,site.ghat!.z]],length=site.boat?.m||0
  const trip:Trip={model:type==='swamp'?'dingi':type==='birds'?'engine_nouka':type==='haor'?'haor_houseboat':'tourist_nouka',dx:0,dz:0,path,length,others:[]}
+ if(type==='haor'||type==='birds'||type==='swamp')for(let s=55;s<length;s+=95){
+ const a=sample(path,s),model=type==='swamp'?'hyacinth_mat':s%2?'net_floats':'bamboo_stakes'
+ trip.others.push({...a,s,model,done:false,gap:99})
+ }
  if(type==='ferry')for(let s=45;s<length;s+=44){
  const a=sample(path,s),rock=site.kind==='stone'&&s%3===0
  trip.others.push({...a,s,model:rock?'stone_b':'dingi',done:false,gap:99})
@@ -44,12 +48,14 @@ export function sail(p:Travel,b:Trip,w:Region,r:Run,h:number,gas:number,glide:bo
  else if(w.edge(x,z)>MOVE.shoalM){p.x=x;p.z=z}
  else{p.speed=b.dx=b.dz=0;say('Shallows · Turn or reverse')}
  for(const q of b.others){
- const rock=q.model.startsWith('stone')
+ const rock=q.model!=='dingi'
  if(!rock)q.s=(q.s+dt*2.1)%b.length
  const a=sample(b.path,q.s),off=rock?6:4
  const X=a.x-Math.cos(a.yaw)*off,Z=a.z+Math.sin(a.yaw)*off
  if(w.edge(X,Z)>MOVE.shoalM&&!w.out(X,Z)){q.x=X;q.z=Z;q.yaw=a.yaw}
  const gap=dist(q,p)-2.35
+ if(q.model==='hyacinth_mat'&&gap<1){p.speed*=Math.pow(.5,dt);continue}
+ if(q.model==='net_floats'&&!q.done&&gap<0){p.foul=4;q.done=true;say('Net · Hold E to clear');continue}
  if(!q.done&&gap<0){hit(r,p,false);say(rock?'Boulder':'Knock');q.done=true}
  if(!q.done&&!rock&&gap>q.gap&&q.gap<1.5&&Math.abs(p.speed)>3){say('+'+act.near(r,1-q.gap/1.5)+' Close pass');q.done=true}
  q.gap=Math.min(q.gap,gap)

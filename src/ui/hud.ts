@@ -47,7 +47,7 @@ export function driveHud(p:Travel,r:Run,w:Region,msg:string,close:boolean,servic
  const car=p.mode==='cng',n=r.needs,can=close||car
  const prompt=car?'Step out':close?'Drive':'CNG '+way(p,p.car)
  const note=boat?'W · Throttle   S · Brake':n.vehicle<=0?'Repair · '+Math.ceil(15-p.repair)+' s':n.fuel<=0?'Space · Ask for fuel':service?'R · Tea stall & pump':prompt
- if(!boat)pads(...service?[['r','Stall']]:[],...can?[['e',car?'Exit':'Drive']]:[],...car?[[' ','Horn'],['w','Gas']]:[])
+ if(!boat&&!task)pads(...service?[['r','Stall']]:[],...can?[['e',car?'Exit':'Drive']]:[],...car?[[' ','Horn'],['w','Gas']]:[])
  return P.place(w.near.en,p.season+' · '+clock(p.clock)+' · '+r.money+' taka',w.near.bn)+P.score(r.score,r.streak.toFixed(1))+task+
  P.state({meters:[n.energy,n.fuel,n.vehicle],v:Math.round(Math.abs(p.speed)*3.6),unit:'km/h',speed:Math.abs(p.speed)*6,note,low:Math.min(n.vehicle,n.energy,n.fuel)<.2})+P.keys(boat?[['A D','Steer'],['T','Follow route'],['M','Map']]:[car?['W S','Gas / brake']:['WASD','Walk'],can?['E',prompt]:['Shift','Run'],service?['R','Stall']:['Esc','Pause']])+mini(p,w,goal,more)+notice(msg)
 }

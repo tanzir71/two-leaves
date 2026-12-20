@@ -4,7 +4,7 @@ import {type Run,act} from '../jobs/run'
 import {CARE,ROADWAY as R} from '../tuning'
 import {hash} from '../world/world'
 export type Traffic=Actor&{line:number[][],idx:number,dir:number,model:string,gap:number,done:boolean,age:number}
-export type Travel=Actor&{season:string,car:Actor,mode:'foot'|'cng'|'boat',traffic:Traffic[],cool:number,repair:number,steady:number,border:number,clock:number}
+export type Travel=Actor&{foul?:number,season:string,calm?:number,car:Actor,mode:'foot'|'cng'|'boat',traffic:Traffic[],cool:number,repair:number,steady:number,border:number,clock:number}
 export const roadLevel=(w:Region,x:number,z:number)=>Math.max(w.height(x,z),w.edge(x,z)>-2?1.5:-.35)+(w.road(x,z)[0]<0?.32:0)
 export function canDrive(w:Region,x:number,z:number){
  const [d,c]=w.road(x,z)
@@ -28,7 +28,7 @@ export function needs(run:Run,p:Travel,dt:number,running:boolean,work=true){
 }
 export function hit(r:Run,p:Travel,scrape:boolean){
  if(p.cool>0)return
- if(r.job&&r.pose)r.pose.calm=Math.max(.1,(r.pose.calm??1)-.18)
+ if(r.job)p.calm=Math.max(.1,(p.calm??1)-.18)
  p.cool=R.safeS;p.speed*=scrape?.25:-.12;r.streak=1
  r.needs.vehicle=Math.max(0,r.needs.vehicle-(scrape?.25:1)/CARE.vehicleHits)
 }
@@ -52,8 +52,8 @@ export function drive(p:Travel,w:Region,r:Run,steer:number,gas:number,dt:number,
  else p.speed=0
  Object.assign(p.car,{x:p.x,z:p.z,yaw:p.yaw,speed:0})
 }
-function populate(p:Travel,w:Region){
- const town=w.near.kind==='town',cap=town?12:6
+function populate(p:Travel,w:Region,busy:boolean){
+ const town=w.near.kind==='town',cap=busy?16:town?12:6
  for(const l of w.lines){
  if(p.traffic.length>=cap)break
  for(let i=1;i<l.p.length;i++){
@@ -68,7 +68,7 @@ function populate(p:Travel,w:Region){
  }
 }
 export function traffic(r:Run,p:Travel,w:Region,dt:number,say:(s:string)=>void){
- if(Math.floor(p.clock*2)!==Math.floor((p.clock-dt)*2))populate(p,w)
+ if(Math.floor(p.clock*2)!==Math.floor((p.clock-dt)*2))populate(p,w,!!r.job?.twists.includes('traffic'))
  for(let i=p.traffic.length-1;i>=0;i--){
  const q=p.traffic[i],next=q.line[q.idx+q.dir]
  if(!next||dist(q,p)>R.despawnM){p.traffic.splice(i,1);continue}

@@ -2,7 +2,7 @@ import type {Point} from '../world/map'
 import {DAY,WEATHER,CARE} from '../tuning'
 import type {Run} from '../jobs/run'
 import type {Shift} from './tea'
-export type Weather={rain?:boolean,night?:boolean,fog?:boolean,leech?:number,nextLeech?:number,storm?:boolean}
+export type Weather={shallow?:boolean,rain?:boolean,night?:boolean,fog?:boolean,leech?:number,nextLeech?:number,storm?:boolean}
 export function hour(t:number){return (DAY.startHour+t*24/DAY.durationS)%24}
 export function clock(t:number){return String(Math.floor(hour(t))).padStart(2,'0')+':'+String(Math.floor(hour(t)*60)%60).padStart(2,'0')}
 export function conditions(w:Weather,r:Run,t:number,dt:number,allow:boolean,remove:boolean,say:(s:string)=>void){

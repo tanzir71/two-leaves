@@ -29,6 +29,10 @@ import {CHANNEL,STONE} from './tuning'
 import {can} from './jobs/run'
 import {type Point,closest} from './world/map'
 import {C} from './ui/pixel'
+import {album,tools,postcard} from './ui/album'
+import {spot,follow,weatherAtSea} from './sim/outing'
+import {OUTING,WEATHER,TOOLS} from './tuning'
+import {clock} from './sim/weather'
 const dt=MOVE.tickS
 class Game{
  view:View
@@ -65,7 +69,7 @@ class Game{
  menu(screens.head('Sylhet')+'Loading the local map…')
  if(p.watch||p.recovery||this.r.job?.type==='raid'&&p.mode==='boat'){
  const site=this.map.places[this.r.job!.site]
- this.channel=new Channel(await this.map.region(site.x,site.z,1100,p.season),[...site.beds!,...site.exits!.map(point),site.ghat!])
+ this.channel=new Channel(await this.map.region(site.x,site.z,1100,p.season,[],p.shallow?3:0),[...site.beds!,...site.exits!.map(point),site.ghat!])
  if(p.recovery&&!p.recovery.heaps.length)p.recovery.heaps=this.channel.heaps(site.ghat!,this.r.job!.p.n)
  this.stonePath()
  }
@@ -92,6 +96,17 @@ class Game{
  action(a:string){
  const r=this.r,p=this.p
  if(a==='escape'){if(this.playing)this.pause();else if(this.live&&this.ready&&!p.shift?.over)menu();else if(!this.live)this.title();return}
+ if(a==='album'){album(this.map.places,this.store.cards(),this.live,this.live&&!r.job);return}
+ if(a.startsWith('view-')){
+ const site=this.map.places[+a.slice(5)]
+ postcard(site,screens.esc(this.store.settings().stamps?.[site.key]||'Find the view'),this.store.cards().includes(site.key),this.live&&!r.job);return
+ }
+ if(a.startsWith('travel-')){void this.travel(+a.slice(7));return}
+ if(a==='tools'){tools(r);return}
+ if(a.startsWith('buy-')){
+ const ok=act.buy(r,a.slice(4) as keyof typeof TOOLS)
+ tools(r,ok?'Upgraded':'Not enough taka.');this.save();return
+ }
  if(a==='jobs'||a==='reroll'){if(a==='reroll')act.reroll(r);this.jobs();return}
  if(a.startsWith('take-')){act.take(r,this.offers[+a.slice(5)]);p.calm=1;this.stage();return}
  if(a==='chart'){chart(this.map.places,p,this.path,this.stageNow||this.view.region.near);return}
@@ -152,12 +167,8 @@ class Game{
  const r=this.r
  if(!r.job){
  r.siteId=this.view.region.near.id
- const list=offersFor(this.map.places,r)
- for(let i=1;i<=12;i++)list.push(...offersFor(this.map.places,{...r,reroll:r.reroll+i}))
- this.offers=[]
- for(const j of list)if(['tea','ride','ferry','raid','stones','flush'].includes(j.type)&&!this.offers.some(o=>o.type===j.type))this.offers.push(j)
- this.offers=this.offers.slice(0,3)
- }
+ this.offers=offersFor(this.map.places,r)
+  }
  this.sanitize();board(r,this.offers)
  }
  route(){
@@ -168,12 +179,14 @@ class Game{
  if(s.kind==='drive'){
  const i=r.siteId,j=site.id,k=Math.min(i,j)+'-'+Math.max(i,j)
  this.path=(this.routes[k]||[]).slice();if(i>j)this.path.reverse()
- }else if(this.p.mode==='boat'&&site.boat){this.path=site.boat.p.slice();if(s.kind==='deliver')this.path.reverse()}
+ }else if(site.trail&&r.job?.type==='trail'){this.path=site.trail.p.slice();if(s.kind==='deliver')this.path.reverse()}
+ else if(this.p.mode==='boat'&&site.boat){this.path=site.boat.p.slice();if(s.kind==='deliver')this.path.reverse()}
  }
  stage(){
  const s=this.stageNow!,r=this.r,p=this.p,j=r.job!,site=this.map.places[s.site],q=s.p
- p.elapsed=0;p.speed=0
+ p.elapsed=0;p.speed=0;p.shallow=j.twists.includes('shallow')
  p.keepers=r.aboard.keepers;p.visitors=r.aboard.people
+ if(s.kind==='lead'){p.walkers=Array.from({length:q.n},()=>({x:p.x,z:p.z,yaw:0}))}
  if(s.kind==='guard'){
  p.lamp=true
  p.watch=newWatch({seed:j.id,beds:q.beds.map(n=>site.beds![n]),exits:site.exits!,boats:q.boats,watchS:q.watchS,twists:j.twists,whistleM:STONE.whistleM+toolAdds(r,'whistle'),lampM:STONE.lampM+toolAdds(r,'lamp')})
@@ -219,7 +232,7 @@ class Game{
  if(!win)act.fail(r)
  if(r.over){this.end();return}
  r.siteId=site.id
- Object.assign(p,point(site.board),{speed:0,mode:'foot',traffic:[],watch:undefined,recovery:undefined,keepers:0,visitors:0,trip:undefined,shift:undefined,season:seasonOf(r)})
+ Object.assign(p,point(site.board),{speed:0,mode:'foot',traffic:[],shallow:false,walkers:undefined,storm:false,water:0,spooked:0,animal:undefined,seen:0,noise:0,lag:false,slip:0,snake:undefined,detour:undefined,viewing:undefined,watch:undefined,recovery:undefined,keepers:0,visitors:0,trip:undefined,shift:undefined,season:seasonOf(r)})
  Object.assign(p.car,point(site.road),{speed:0})
  this.path=[]
  this.save()
@@ -290,19 +303,53 @@ class Game{
  }
  return driveHud(p,r,this.view.region,msg||hint,false,false,target,P.task(r.jobIndex+1,text,detail,[way(p,target),w?share(w):hold/STONE.holdCft]),dots)+edge+(w&&s.kind==='guard'?P.tag(P.body('L · Lamp '+(p.lamp?'on':'off')+'  ·  '+Math.round(hold)+' ft³'),'left:24px;top:108px'):'')
  }
+ async travel(id:number){
+ const p=this.p,site=this.map.places[id]
+ this.ready=false;menu(screens.head('Night bus')+P.title(site.en)+P.spr('v_bus',152,80))
+ const w=await this.map.region(site.x,site.z,200,p.season)
+ const water=w.edge(site.x,site.z)>MOVE.wadeM
+ let at:Point=site
+ for(let k=1;w.out(at.x,at.z)&&k<40;k++)at={x:site.x,z:site.z+k}
+ Object.assign(p,{x:at.x,z:at.z,yaw:0,speed:0,traffic:[],viewing:id,mode:water?'boat':'foot',trip:water?launch({...site,ghat:site.ghat||{...site,winter:true}},'view'):undefined})
+ Object.assign(p.car,point(site.road))
+ this.r.siteId=id
+ await new Promise(resolve=>setTimeout(resolve,PACE.transferS*1000))
+ await this.enter()
+ }
+ photo(){
+ const p=this.p,r=this.r,site=closest(p,this.map.places)
+ if(dist(site,p)>(p.mode==='boat'?OUTING.boatM:OUTING.footM)||r.cards.includes(site.key)){p.photo=0;return false}
+ if(held('e'))p.photo=(p.photo||0)+dt
+ else p.photo=0
+ if((p.photo||0)>=OUTING.photoS){
+ const points=act.postcard(r,site.key),stamp=clock(p.clock)+' · '+p.season,settings=this.store.settings()
+ this.store.addCards(r.cards);this.store.saveSettings({...settings,stamps:{...settings.stamps,[site.key]:stamp}})
+ this.save();postcard(site,stamp,true,false,points);p.photo=0;return true
+ }
+ return false
+ }
+ natureStep(){
+ const p=this.p,r=this.r,s=this.stageNow!
+ if(s.kind==='spot'&&spot(p,r,dt,held('shift'))){this.advance();return true}
+ if(p.walkers){
+ follow(p,this.view.region,this.map.places[s.site],r,held('q'),held('e'),dt,this.wild)
+ if(s.kind==='lead'&&dist(p,s)<s.radiusM&&dist(p.walkers.at(-1)!,s)<12){this.advance();return true}
+ }
+ return false
+ }
  stepStage(){
  const p=this.p,r=this.r,s=this.stageNow
  if(!s)return false
  p.elapsed=(p.elapsed||0)+dt;r.jobClockS+=dt
  const d=dist(p,s),inRange=d<s.radiusM
  const interact=tapped('e')
- if(this.stoneStep())return true
+ if(this.stoneStep()||this.natureStep())return true
  if(s.kind==='transfer'){if(p.elapsed>=PACE.transferS)this.advance();return true}
  if(s.kind==='board'){if(interact&&inRange)this.advance();return true}
  if(s.kind==='drive'&&inRange&&Math.abs(p.speed)<JOB.arrivalMs){this.advance();return true}
  if(s.kind==='cruise'&&inRange){this.advance();return true}
  if(s.kind==='wait'&&inRange){r.stageProgress+=dt;if(r.stageProgress>=s.p.s){this.advance();return true}}
- if(s.kind==='deliver'&&inRange&&interact){this.advance();return true}
+ if(s.kind==='deliver'&&inRange&&interact&&(!p.walkers||dist(p.walkers.at(-1)!,s)<15)){this.advance();return true}
  if(s.kind==='weigh'){
  if(interact&&d<MOVE.scaleM){tip(p.shift!);this.advance();return true}
  if(p.elapsed>JOB.weighS){this.advance();return true}
@@ -325,18 +372,30 @@ class Game{
  if(s.kind==='wait')info=active?'Wait '+time(s.p.s-r.stageProgress):info
  if(['board','deliver'].includes(s.kind)&&active)hint='E · '+(s.kind==='board'?'Board':'Finish')
  strip=P.task(r.jobIndex+1,stageText(s),info,null)
- }else hint='J · Choose a job'
+ if(s.kind==='spot'&&p.animal)hint=s.p.kinds[p.seen||0]+' '+way(p,p.animal)+(p.spooked?' · Wait quietly':' · Stop for 3 s · '+Math.round((p.noise||0)*100)+'% noise')
+ if(p.walkers)hint=p.slip&&p.slip>0?'Slipped · Rest for '+time(p.slip):p.lag?'Hold Q · Wait for the last walker':p.snake&&dist(p,p.snake)<16?'Green snake · Step around':s.kind==='deliver'&&active?'E · Finish':'Keep the group close · Q to rest'
+ if(j.twists.includes('squall')&&r.jobClockS>WEATHER.stormStartS-WEATHER.forecastS&&r.jobClockS<WEATHER.stormStartS)hint='Squall in '+time(WEATHER.stormStartS-r.jobClockS)
+ if(p.storm||p.water)hint=(p.storm?'Wave '+time(p.crest||0)+' · Face down and right · ':'')+Math.round((p.water||0)*100)+'% water · B to bail'
+ }else hint=p.viewing!==undefined?'View '+way(p,this.map.places[p.viewing])+' · Hold E for a card':'J · Jobs   P · Album   U · Tools'
  const html=driveHud(p,r,w,msg||hint,close,this.nearShop(),goal,strip,line(p,this.path))
  if(p.mode==='boat'||s?.kind==='drive'||s?.kind==='board')pads(...s?.kind==='board'?[['e','Board']]:[...[s?.kind==='deliver'?['e','Finish']:['t','Route']],['w','Go']])
+ if(p.walkers)pads(['q','Rest'],['e','Help'])
+ if(p.mode==='boat'&&(p.storm||p.water))pads(['b','Bail'],['t','Route'],['w','Go'])
+ if(p.mode==='boat'&&s?.kind==='spot')pads(['shift','Glide'],['t','Route'],['w','Go'])
+ if(p.viewing!==undefined&&!s)pads(['e','Photo'],['j','Jobs'])
+ if(p.foul&&p.foul>0)pads(['e','Clear'])
  return html+extra
  }
  nearShop(){return dist(this.p,point(this.view.region.near.board))<ROADWAY.serviceM}
  update(){
- const [h,v]=axis(),p=this.p,r=this.r,w=this.view.region,S=p.shift
+ let [h,v]=axis(),p=this.p,r=this.r,w=this.view.region,S=p.shift
  p.clock+=dt
  conditions(p,r,p.clock,dt,this.wild,tapped('e'),this.say)
  if(S?.wet)p.rain=true
  if(!this.quick){
+ if(tapped('p')){this.action('album');return}
+ if(tapped('u')){this.action('tools');return}
+ if(this.photo())return
  if(tapped('j')){this.jobs();return}
  if(tapped('m')){this.action('chart');return}
  if(this.stepStage())return
@@ -350,16 +409,25 @@ class Game{
  gas=dist(p,this.stageNow!)<6?0:Math.abs(turn)>.6?.25:.85
  }
  if(p.mode==='boat'&&p.trip){
+ if(!r.job&&tapped('j'))return
+ if(p.foul&&p.foul>0){p.speed=0;this.say('Hold E · Clear net '+time(p.foul));if(held('e'))p.foul=Math.max(0,p.foul-dt);return}
+ if(weatherAtSea(p,r,dt,held('b'),this.say)){this.complete(false);return}
+ if(p.trip.model==='dingi'&&!gas&&h)gas=.5
+ if(r.job?.twists.includes('flood')&&w.edge(p.x+dt,p.z)>.6&&!w.out(p.x+dt,p.z))p.x+=dt
  needs(r,p,dt,false)
  if(r.needs.vehicle>0)sail(p,p.trip,w,r,steer,gas,held('shift'),dt,this.say,p.watch?boatSpeed(p.watch)/STONE.boatMs:1)
  return
  }
  const run=(held('shift')||stickRun())&&r.needs.energy>0
  needs(r,p,dt,run&&p.mode==='foot',!!S||Math.abs(p.speed)>.1)
- if(p.mode==='foot')walk(p,w,h,v,run,!!S&&held('f'),dt,S)
+ if(p.walkers&&p.snake&&dist(p,p.snake)<2&&dist({x:p.x+(h+v)*dt,z:p.z+(v-h)*dt},p.snake)<dist(p,p.snake)){h=v=0;p.speed=0}
+ if(p.walkers&&p.detour&&dist(p,p.detour)<9){this.say('Water rising · Take the higher path');if(dist(p,p.detour)<3)p.detour=undefined}
+ if(p.walkers&&(held('q')||p.slip&&p.slip>0)){h=v=0;p.speed=0}
+ const boots=1+toolAdds(r,'boots')
+ if(p.mode==='foot')walk(p,w,h,v,run,!!S&&held('f'),dt*boots*(p.walkers&&p.rain?.6:1),S)
  if(!S){
  if(p.mode==='boat')return
- if(tapped('e')){if(switchCar(p,w))void this.view.rebuild(p);else this.say('Walk up to your CNG')}
+ if(tapped('e')&&!p.walkers&&!p.photo){if(switchCar(p,w))void this.view.rebuild(p);else this.say('Walk up to your CNG')}
  if(tapped('r')&&this.nearShop()){screens.stall(r);return}
  if(p.mode==='cng'){
  if(tapped(' ')){tone(390,.3);if(!r.needs.fuel)r.needs.fuel=ROADWAY.assistM/CARE.fuelM}

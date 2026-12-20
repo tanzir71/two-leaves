@@ -16,14 +16,14 @@ export async function openWorld(base) {
   const N = man.cells + 2, cache = new Map(), CS = man.cellM, CH = man.chunkM;
   const chunk = async (i, j) => { const k = i + '_' + j; if (i < 0 || j < 0 || i * CH >= man.worldM[0] || j * CH >= man.worldM[1]) return null; if (!cache.has(k)) cache.set(k, await gunzip(`${base}chunks/${k}.gz`)); return cache.get(k); };
   /** Everything within `half` metres of (x, z), for one season. */
-  async function region(x, z, half, season = 'monsoon', pads = []) {      // pads: [x, z, radius] spots levelled for a building or a pool
+  async function region(x, z, half, season = 'monsoon', pads = [], shoalM = 0) {      // pads: [x, z, radius] spots levelled for a building or a pool
     const i0 = Math.floor((x - half - 16) / CH), i1 = Math.floor((x + half + 16) / CH), j0 = Math.floor((z - half - 16) / CH), j1 = Math.floor((z + half + 16) / CH), C = {}; const L = LEVEL[season] ?? season;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) C[i + '_' + j] = await chunk(i, j);
     const raw = (c, r, p) => { const i = Math.floor(c / man.cells), j = Math.floor(r / man.cells), d = C[i + '_' + j]; return d ? d[p * N * N + (r - j * man.cells + 1) * N + c - i * man.cells + 1] : [128, 128, 129, 0][p]; };
     const bil = (p, x, z) => { const c = x / CS - .5, r = z / CS - .5, i = Math.floor(c), j = Math.floor(r), f = c - i, g = r - j; return (raw(i, j, p) * (1 - f) + raw(i + 1, j, p) * f) * (1 - g) + (raw(i, j + 1, p) * (1 - f) + raw(i + 1, j + 1, p) * f) * g; };
     const wob = (x, z) => (noise(x * .045, z * .045) - .5) * 9 + (noise(x * .15 + 9, z * .15) - .5) * 3;
     /** Metres to the water's edge for this season. Above 0 is water. */
-    const edge = (x, z) => { const d = bil(0, x, z) - 128, f = bil(1, x, z) - 128, s = d + (f - d) * L; return Math.abs(s) < 40 ? s + wob(x, z) * (1 - Math.abs(s) / 40) * .8 : s; };
+    const edge = (x, z) => { const d = bil(0, x, z) - 128, f = bil(1, x, z) - 128, s = d + (f - d) * L - shoalM; return Math.abs(s) < 40 ? s + wob(x, z) * (1 - Math.abs(s) / 40) * .8 : s; };
     const cell = (x, z) => raw(Math.floor((x + (noise(x * .07 + 5, z * .07) - .5) * 12) / CS), Math.floor((z + (noise(x * .07, z * .07 + 5) - .5) * 12) / CS), 2);
     const ground = (x, z) => cell(x, z) & 127, out = (x, z) => raw(Math.floor(x / CS), Math.floor(z / CS), 2) > 127;
     const near = places.map((p) => [Math.hypot(p.x - x, p.z - z) / p.r, p]).sort((a, b) => a[0] - b[0])[0][1];

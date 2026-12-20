@@ -61,3 +61,8 @@ input{user-select:text;max-width:100%}
 #menu article{touch-action:pan-y}
 article>*{flex-shrink:0}
 
+
+.album{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(192px,100%),1fr));gap:8px}
+.album button{align-items:center;justify-content:center;min-height:82px}
+.album button:hover{outline:2px solid var(--teal)}
+
