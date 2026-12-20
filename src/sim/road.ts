@@ -28,6 +28,7 @@ export function needs(run:Run,p:Travel,dt:number,running:boolean,work=true){
 }
 export function hit(r:Run,p:Travel,scrape:boolean){
  if(p.cool>0)return
+ if(r.job&&r.pose)r.pose.calm=Math.max(.1,(r.pose.calm??1)-.18)
  p.cool=R.safeS;p.speed*=scrape?.25:-.12;r.streak=1
  r.needs.vehicle=Math.max(0,r.needs.vehicle-(scrape?.25:1)/CARE.vehicleHits)
 }

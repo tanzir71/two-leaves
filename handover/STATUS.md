@@ -15,3 +15,11 @@ Done. Title, character and season choice, driving, dismounting, traffic, close p
 Decisions. The job generator is typed here because run.ts imports it. Job offers stay hidden until the next milestone. Practice lives separately from the save. Road service is grouped around each board. A horn call gives emergency gas when empty. Traffic uses nearby road lines and turns off at their endpoints.
 
 Next. Connect jobs and pay, boating, directions and map.
+
+## 3. Connect job offers, driving directions and tourist boats
+
+Done. The seeded board, stages, map, pay, bus, tea work, fares and ferry trips are playable. Resumed the driving save, took the night bus and steered up the Dhalai without console errors.
+
+Decisions. Press J for the local board, even away from its sign. T offers steering help on marked routes. The board draws replacement offers from later rerolls while some job types are hidden. Transfers between the local board, ghat and rows are automatic. Short boat routes currently make a single round trip.
+
+Next. Stone recovery, guarding, keepers and reports.

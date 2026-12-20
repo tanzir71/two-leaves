@@ -7,7 +7,8 @@ import type {MapData,Region} from '../world/map'
 import {VIEW} from '../tuning'
 import {load} from './terrain.js'
 import {roadLevel,type Travel} from '../sim/road'
-export type Frame=Travel&{season:string,shift?:Shift,clock:number}
+import type {Trip} from '../sim/boat'
+export type Frame=Travel&{trip?:Trip,elapsed?:number,calm?:number,season:string,shift?:Shift,clock:number}
 export type Prop=[string,number,number,number?,number?,number?]
 type Batch={scene:T.Group,bindings:{b:{age:number},m:T.InstancedMesh,i:number,state:string}[]}
 export class View{
@@ -53,7 +54,7 @@ export class View{
  }
  async rebuild(p:Frame){
  const id=++this.generation;this.busy=true
- const x=Math.round(p.x/14)*14,z=Math.round(p.z/14)*14,size=p.mode==='cng'?272:140
+ const x=Math.round(p.x/14)*14,z=Math.round(p.z/14)*14,size=p.mode==='cng'?272:p.mode==='boat'?196:140
  const w=await this.world.region(x,z,330,p.season)
  const home=w.near,[bx,bz]=home.board
  const props:Prop[]=[['job_board',bx+3,bz-3,45,1.3],['tea_stall',bx-8,bz-6,35],['cng_pump',bx+9,bz-4,20]]
@@ -66,13 +67,18 @@ export class View{
  }
  draw(p:Frame,x:number,z:number,picking:boolean){
  if(!this.busy&&Math.hypot(x-this.x,z-this.z)>24)void this.rebuild(p)
- const w=this.region,t=p.clock,cam=this.camera,view=p.mode==='cng'?VIEW.cngM+(VIEW.fastM-VIEW.cngM)*Math.min(1,Math.abs(p.speed)/15):VIEW.footM,k=innerWidth/innerHeight
+ const w=this.region,t=p.clock,cam=this.camera,view=p.mode==='cng'?VIEW.cngM+(VIEW.fastM-VIEW.cngM)*Math.min(1,Math.abs(p.speed)/15):p.mode==='boat'?VIEW.boatM:VIEW.footM,k=innerWidth/innerHeight
  const e=w.edge(x,z),road=w.road(x,z)[0]<0,base=Math.max(w.height(x,z),road&&e>-2?1.5:-.35)+(road?.32:0)
  this.active.clear()
  const car=p.mode==='cng'?p:p.car
  if(Math.abs(car.x-x)<120&&Math.abs(car.z-z)<120)this.show('my','cng',car.x,roadLevel(w,car.x,car.z),car.z,car.yaw,1.28)
  p.traffic.forEach((q,i)=>{if(Math.hypot(x-q.x,z-q.z)<110)this.show('traffic'+i,q.model,q.x,roadLevel(w,q.x,q.z),q.z,q.yaw)})
  for(const [id,a] of this.actors)if(!this.active.has(id))a.visible=false
+ if(p.mode==='boat'&&p.trip){
+ const b=p.trip
+ this.show('my',b.model,x,Math.sin(t*2)*.035,z,p.yaw)
+ b.others.forEach((a,i)=>{if(Math.hypot(x-a.x,z-a.z)<90)this.show('river'+i,a.model,a.x,0,a.z,a.yaw)})
+ }
  const o=this.player;o.visible=p.mode==='foot';o.position.set(x,base,z);o.rotation.y=p.yaw
  const swing=Math.sin(t*10)*Math.min(1,p.speed)*.55
  for(const a of ['l','r']){

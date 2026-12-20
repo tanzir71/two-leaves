@@ -152,7 +152,7 @@ export type Context={season:string,jobIndex:number,siteId:number,seed:string,rer
 type Base={sites:Place[],ctx:Context,rng:ReturnType<typeof makeRng>,loose:boolean,season:string,heat:number,here:Place,slot:number}
 type Build=Base&{at:Place}
 type JobType={w:number,from:number,has:(s:Place)=>unknown,build:(b:Build)=>Draft|null,big?:boolean,seasons?:string[]}
-type Params={at:string,who:'keepers'|'pickers'|'tourists'|'passengers'|'counters',n:number,kg:number,crew:number,shiftS:number,rainAtS:number,sections:number[],beds:number[],boats:number,watchS:number,stock:number,cft:number,loose:boolean,s:number,open:boolean,see:number,kinds:string[],laps:number,to:string,falls:boolean}
+type Params={at:string,who:'keepers'|'pickers'|'tourists'|'passengers'|'counters',n:number,kg:number,crew:number,keepers:number,shiftS:number,rainAtS:number,sections:number[],beds:number[],boats:number,watchS:number,stock:number,cft:number,loose:boolean,s:number,open:boolean,see:number,kinds:string[],laps:number,to:string,falls:boolean}
 export type Stage={kind:string,site:number,x:number,z:number,radiusM:number,p:Params}
 type Draft={at?:Place,stages:Stage[],s:number,metres:number,people?:number,timed?:boolean,kg?:number,cft?:number,p:Record<string,unknown>}
 export type Job=NonNullable<ReturnType<typeof finish>>

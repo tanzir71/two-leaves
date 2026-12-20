@@ -53,3 +53,6 @@ export const MOVE={tickS:1/60,runMs:5,walkRampS:.2,wadeM:4,shoalM:.6,scaleM:5,fi
 export const VIEW={footM:30,boatM:46,cngM:40,fastM:74,shadowPx:2048,chartM:496,hudHz:10}
 export const ROADWAY={maxMs:15,reverseMs:5,steerDegS:95,fastSteerDegS:45,brakeMs2:9,rampS:2.6,offroadFactor:.4,pushMs:1.5,repairS:15,serviceM:20,enterM:5,closeM:1.5,safeS:1,spawnM:109,despawnM:162,assistM:600}
 export const DAY={durationS:1200,startHour:10}
+export const BOATS={tourist_nouka:[8,60,1.8],dingi:[2.4,80,1],engine_nouka:[7,55,2],haor_houseboat:[6,35,3.5]} as const
+export const SAIL={sideDrag:2.5,routeLookM:10,cruiseM:6,groundM:3,quietS:3,noiseM:25,spotM:14}
+export const JOB={weighS:20,boardS:.6,arrivalMs:2.2}

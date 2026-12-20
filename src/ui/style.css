@@ -53,3 +53,11 @@ input{user-select:text;max-width:100%}
 @media(max-height:580px){.brand{flex-direction:row!important;align-items:center;gap:28px}.brand>.must{display:none}.start{margin:0}.credit{bottom:6px}.shortcuts{right:10px;top:66px}}
 @media(max-width:600px){.brand{left:16px}.credit{bottom:34px}.shortcuts{top:124px;right:10px}}
 
+
+.offer{width:100%;text-align:left;padding:4px;min-height:84px}
+.offer:hover{outline:2px solid var(--teal)}
+.map{position:relative;width:min(72vw,50vh,450px);aspect-ratio:600/520}
+.map>*{position:absolute;inset:0;width:100%;height:100%}
+#menu article{touch-action:pan-y}
+article>*{flex-shrink:0}
+
