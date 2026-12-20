@@ -1,3 +1,6 @@
+import {detail} from './lod'
+import {options} from '../ui/options'
+import {DETAIL} from '../tuning'
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { BIOME, WATER, MOOD, U, C, propMat, grade, waterMaterial, heightAt } from './look.js';
@@ -80,8 +83,17 @@ await Promise.all(Object.entries(inst).map(async ([name,list])=>{
  const root=await load(name)
  root.traverse(o=>{
   if(!o.isMesh||ALT.includes(o.name))return
-  const m=new THREE.InstancedMesh(o.geometry,propMat,list.length)
-  m.castShadow=m.receiveShadow=true
+  const mobile=options.low||innerWidth<900||matchMedia('(pointer: coarse)').matches
+ const groups=[[],[],[]]
+ for(const row of list){
+ const d=Math.hypot(row[0]-S.x,row[2]-S.z)
+ const grade=d<(mobile?DETAIL.phoneNearM:DETAIL.nearM)?0:d<(mobile?DETAIL.phoneMidM:DETAIL.midM)?1:2
+ if(d<S.size*.58)groups[grade].push(row)
+ }
+ groups.forEach((list,level)=>{
+ if(!list.length)return
+ const m=new THREE.InstancedMesh(detail(o.geometry,level),propMat,list.length)
+  m.castShadow=level===0;m.receiveShadow=level<2
   list.forEach(([x,y,z,ry,s,tint,b],i)=>{
     d.position.set(x,y,z);d.rotation.y=ry;d.scale.setScalar(s);d.updateMatrix()
     m.setMatrixAt(i,d.matrix.multiply(o.matrixWorld))
@@ -89,6 +101,7 @@ await Promise.all(Object.entries(inst).map(async ([name,list])=>{
     if(b)bindings.push({m,b,i,state:''})
   })
   scene.add(m)
+ })
  })
 }))
 return {scene,bindings}

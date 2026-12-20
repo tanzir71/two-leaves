@@ -22,4 +22,7 @@ Show the second block on the credits screen. Keep the short line on the title sc
 
 The baked map is made from OpenStreetMap data, so anyone may ask for that data. The scripts that made it are in `handover/tools/map`, and the sources in `handover/research/sources.md`.
 
-Add here: each sound and its licence, and how the music was made.
+
+## Sound
+
+The music and sound effects are original Web Audio compositions for Two Leaves. The four instrumental scores use 80-bar forms with crossfades. The garden plays at 120 BPM, the river at 76, the watch at 92 and the storm at 104. The horn, whistle, gibbon call, rain on leaves, plucking pulse and engine are synthesized in the browser. These sounds and scores are offered under CC0 1.0. https://creativecommons.org/publicdomain/zero/1.0/

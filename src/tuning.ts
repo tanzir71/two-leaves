@@ -59,3 +59,5 @@ export const JOB={weighS:20,boardS:.6,arrivalMs:2.2}
 export const CHANNEL={cellM:4,marginM:96,heapRangeM:160,heapGapM:28,digS:2,reachM:10}
 export const WEATHER={leechS:40,leechWarningS:4,drain:.05,crewMs:3.5,crewRadiusM:6,crewReturnS:35,rainDrops:380,blendS:20,stormStartS:40,stormDurationS:50,forecastS:20}
 export const OUTING={walkMs:2.7,spaceM:1.4,waitM:12,slipS:4,waterRatio:.18,bailPerS:.1,crestS:7,warningS:3,photoS:1,footM:14,boatM:40,noiseLimit:.3,fleeAt:.6,returnS:5}
+export const AUDIO={scheduleMs:80,fadeS:.66}
+export const DETAIL={nearM:30,midM:62,phoneNearM:20,phoneMidM:42,phoneShadowPx:1024,phoneRatio:1,desktopRatio:1.5}

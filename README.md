@@ -2,9 +2,29 @@
 
 [Play Two Leaves](https://tanzir71.github.io/two-leaves/) in a desktop or phone browser.
 
-Walk through Malnicherra’s tea rows, pick two leaves and a bud and weigh the basket before the horn. A shift lasts four minutes. Pale bushes give the best leaf. A full basket slows you down, and anything left in it at the horn counts for half.
+In Two Leaves (দুটি পাতা), you live near Keane Bridge in Sylhet. Pick up a fare in your CNG, guide visitors through Ratargul or take a night shift with the river keepers at Sada Pathor. Jobs change with the seasons. Each of the 24 places has a postcard you can keep across runs.
+
+## A first shift
+
+Choose **Tea shift at Malnicherra** to practise without changing your saved run. Walk through Malnicherra’s tea rows, pick two leaves and a bud and weigh the basket before the horn. A shift lasts four minutes. Pale bushes give the best leaf. A full basket slows you down, and anything left in it at the horn counts for half.
 
 Move with WASD or the arrow keys. Hold F near a bush, or tap twice a second for a faster rhythm. Press T for directions and E at the scale. On a phone, use the stick and the two buttons.
+
+## Exploring Sylhet
+
+Start a new run, choose a season and press **J** for the local job board. Select a job and follow the gold route on the map. Press **M** for the division map, **P** for your postcards and **U** for tools. Between jobs, select any postcard slot to take the night bus there. Hold **E** for a second at the view.
+
+| Activity | Controls |
+| --- | --- |
+| Walking | WASD or arrows to move, Shift to run, E to enter or leave your CNG |
+| Driving or boating | W for throttle, S for brakes and reverse, A and D to steer. Hold T for help following a route. Space sounds the horn. |
+| Travelling with a group | E to board or finish. Hold Q to wait for walkers, Shift to glide quietly or B to bail at low speed. |
+| Night watch | Space to whistle, L to switch the lamp, F to hook a loaded boat with keepers aboard. Block its path to make it drop the load. Hold E to lift and G to put back. |
+| Hidden stones | Hold E by a mound, then F to carry and G to load. Hold G at the bed. |
+| Tea stall | R near a board for tea, food, repairs and gas |
+| Pause | Esc to pause, export a save, change controls or end the run |
+
+Saves stay in this browser. Use **Saves** to export a backup before clearing site data or changing browsers. After the game finishes caching, the same link can open offline.
 
 ## About me
 

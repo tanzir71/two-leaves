@@ -47,3 +47,11 @@ Done. All ten job families use the original generator. Added quiet spotting, wav
 Decisions. Outside a job, the album offers a free eight-second bus journey to a viewpoint. Some species share the available bird models. Walkers use direct following. Flood detours, wind, traffic and several hazard warnings are simplified. Stamp details stay in settings. The water map and movement apply the shallow twist together.
 
 Next. Offline caching, settings, music, effects, interface and rendering work.
+
+## 7. Add sound, offline play, accessibility and phone controls
+
+Done. Four 80-bar scores, effects, new render detail levels, safe areas, clear type, reduced motion, colour-safe leaf, remapping, basic gamepad input, PNG sharing, credits and a versioned offline cache. Updated search metadata and project description. Opened a practice shift and picked tea with no console errors.
+
+Decisions. The built-in browser showed that Suno was out of monthly credits. Music and sound effects use original Web Audio synthesis instead. Offline play requires the background cache to finish. The title image and all sprites are from the supplied UI.
+
+Next. Port and run the full test suite, play on desktop and phone sizes, fix issues and report remaining gaps.

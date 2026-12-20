@@ -4,7 +4,8 @@ import {MOOD,U} from './look.js'
 import type {Actor} from '../sim/motion'
 import {type Shift,stateOf} from '../sim/tea'
 import type {MapData,Region} from '../world/map'
-import {VIEW} from '../tuning'
+import {options} from '../ui/options'
+import {DETAIL,VIEW} from '../tuning'
 import {load} from './terrain.js'
 import {roadLevel,type Travel} from '../sim/road'
 import type {Nature} from '../sim/outing'
@@ -58,14 +59,14 @@ export class View{
  x=0;z=0;generation=0;busy=false;lastLeaf=-1
  constructor(public world:MapData){
  const r=this.renderer;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
- this.sun.castShadow=true;this.sun.shadow.mapSize.setScalar(VIEW.shadowPx)
+ this.sun.castShadow=true;this.sun.shadow.mapSize.setScalar(innerWidth<900?DETAIL.phoneShadowPx:VIEW.shadowPx)
  Object.assign(this.sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:420})
  this.sun.shadow.bias=-.0006;this.sun.shadow.normalBias=.12
  this.scene.add(this.sun,this.sun.target,this.hemi)
  this.scene.add(this.rain)
  this.resize();addEventListener('resize',()=>this.resize())
  }
- resize(){this.renderer.setSize(innerWidth,innerHeight);this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))}
+ resize(){this.renderer.setSize(innerWidth,innerHeight);this.renderer.setPixelRatio(Math.min(devicePixelRatio,options.low||innerWidth<900?DETAIL.phoneRatio:DETAIL.desktopRatio))}
  async start(){
  await initModels()
  }
@@ -99,7 +100,7 @@ export class View{
  if(p.mode==='boat'&&p.trip){
  const b=p.trip
  const hull=this.show('my',b.model,x,Math.sin(t*2)*.035,z,p.yaw)
- if(p.storm){hull.position.y=heightAt(x,z,t,1.1);hull.rotation.z=.12*Math.sin(t*1.8)}
+ if(p.storm&&!options.motion){hull.position.y=heightAt(x,z,t,1.1);hull.rotation.z=.12*Math.sin(t*1.8)}
  else hull.rotation.z=0
  if(p.keepers||p.visitors)this.crew(hull,p.keepers?'keeper':'tourist_man',Math.min(4,p.keepers||p.visitors||0))
  b.others.forEach((a,i)=>{if(Math.hypot(x-a.x,z-a.z)<90)this.show('river'+i,a.model,a.x,0,a.z,a.yaw)})
@@ -109,7 +110,7 @@ export class View{
  p.walkers?.forEach((q,i)=>this.show('walker'+i,i%2?'tourist_man':'tourist_woman',q.x,roadLevel(w,q.x,q.z),q.z,q.yaw))
  if(p.watch?.truck?.state==='loading'){const truck=p.watch.beds[p.watch.truck.bed];this.show('waiting','truck',truck.x+truck.r,0,truck.z,2)}
  this.rain.visible=!!p.rain
- if(p.rain)this.rain.position.set(x,base+18-(t*18)%30,z)
+ if(p.rain&&!options.motion)this.rain.position.set(x,base+18-(t*18)%30,z)
  p.shift?.workers?.forEach((a,i)=>{
  const o=this.show('picker'+i,i%2?'picker_man':'picker_woman_b',a.x,w.height(a.x,a.z),a.z,a.yaw,1.2)
  const arm=o.getObjectByName('arm_l')
@@ -138,6 +139,11 @@ export class View{
  if(p.shift&&(this.lastLeaf<0||t-this.lastLeaf>.2)){
  this.lastLeaf=t
  for(const b of this.batch!.bindings){const s=stateOf(b.b.age);if(b.state!==s){
+ if(options.safe&&(s==='fresh'||b.state==='fresh')){
+ const a=b.m.instanceMatrix.array
+ for(let i=4;i<7;i++)a[b.i*16+i]*=s==='fresh'?1.15:1/1.15
+ b.m.instanceMatrix.needsUpdate=true
+ }
  b.m.setColorAt(b.i,leafColors[s]); b.m.instanceColor!.needsUpdate=true;b.state=s}}
  }
  U.uSL.value.set(x,z,0,p.watch&&p.lamp?1:0);U.uSLr.value=p.watch?.lampM||0

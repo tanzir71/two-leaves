@@ -25,7 +25,8 @@ export const logo = (u = 7) => `<svg data-name="Logo" aria-label="${GAME.name}" 
 
 // ---------- controls
 export const btn = (t, kind = 'mustard', ic) => `<button class="btn p-${kind}" data-name="Button ${t}">${ic ? icon(ic) : ''}<span>${t}</span></button>`;
-const key = (k, a) => `<span class="key"><span class="cap">${k}</span><span class="t-body">${a}</span></span>`;
+import {label,actionNames} from './options'
+const key = (k, a) => `<span class="key"><span class="cap">${actionNames[k.toLowerCase()]?label(k.toLowerCase()):k}</span><span class="t-body">${a}</span></span>`;
 export const keys = (l, at = 'left:50%;transform:translateX(-50%);bottom:20px') => put('Keys', 'ink', [0, 4], at, l.map(([k, a]) => key(k, a)).join(''), 'row g16');
 
 // ---------- pictures

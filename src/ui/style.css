@@ -66,3 +66,40 @@ article>*{flex-shrink:0}
 .album button{align-items:center;justify-content:center;min-height:82px}
 .album button:hover{outline:2px solid var(--teal)}
 
+
+:root{--safeB:env(safe-area-inset-bottom,0px);--safeR:env(safe-area-inset-right,0px);--safeL:env(safe-area-inset-left,0px);--safeT:env(safe-area-inset-top,0px)}
+#game{inset:var(--safeT) var(--safeR) var(--safeB) var(--safeL)}
+.mark{bottom:calc(12px + var(--safeB));right:calc(24px + var(--safeR))}
+article{overflow-wrap:anywhere}
+article a{color:var(--teal)}
+.clear,.clear *:not(svg,svg *){font-family:Arial,sans-serif;letter-spacing:0}
+.clear .t-title,.clear .btn{font-size:18.667px;font-weight:bold}
+.reduced *{animation:none!important;transition:none!important}
+.safe .red,.safe .blink{outline:2px solid var(--paper)}
+.safe [data-name="Meters"] .bar{border-bottom:2px solid var(--paper)}
+@media(min-width:2200px){#game,.mark{zoom:1.5}}
+@media(min-width:3300px){#game,.mark{zoom:2}}
+@media(max-width:900px),(max-height:520px){
+ .shortcuts{top:72px;right:10px}
+ .mark{right:calc(14px + var(--safeR));bottom:calc(6px + var(--safeB))}
+ .start{gap:4px}.start .wrap{gap:4px}
+ #hud [data-name="State"]{padding:0 4px!important;gap:6px}
+ #hud [data-name="Place sign"] .bn{display:none}
+ #hud [data-name="Job strip"] [data-name="Divider"],#hud [data-name="Job strip"] [data-name="Divider"]+span{display:none}
+ #pads button{min-width:56px;height:60px}
+ #pads{right:12px;gap:4px}
+ .tip{max-width:55%;white-space:normal;text-align:center}
+ #stick{left:12px;bottom:18px;width:100px;height:100px}
+ #thumb{left:20px;top:20px}
+}
+@media(orientation:portrait) and (max-width:700px){
+ .shortcuts{top:126px}
+ #game:has(#menu:empty)::after{content:'Turn your phone sideways for a wider view';position:absolute;top:25%;left:50%;transform:translateX(-50%);background:var(--ink);padding:4px 10px;white-space:nowrap}
+}
+@media(max-height:500px){
+ .brand{top:44%}.start{width:300px}
+ .start .wrap .btn{padding-left:4px}
+ .credit{width:65%}
+}
+@media(max-height:380px){.credit{max-width:42%;left:2%}}
+

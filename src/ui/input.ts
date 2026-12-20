@@ -1,30 +1,27 @@
+import {start} from '../audio/music'
+export {tone} from '../audio/music'
+import {mapped} from './options'
 export const down=new Set<string>(),pressed=new Set<string>()
 let sx=0,sy=0,stickId=-1
-export const axis=()=>[sx+Number(down.has('d'))-Number(down.has('a')),sy+Number(down.has('s'))-Number(down.has('w'))]
+export const axis=()=>[sx+gx+Number(down.has('d'))-Number(down.has('a')),sy+gy+Number(down.has('s'))-Number(down.has('w'))]
 export const stickRun=()=>Math.hypot(sx,sy)>.95
 export const held=(key:string)=>down.has(key)
 export const tapped=(key:string)=>pressed.has(key)
 export function clearInput(){sx=sy=0;down.clear();pressed.clear();stickId=-1}
 const keys:Record<string,string>={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}
-let audio:AudioContext|undefined
-function start(){audio??=new AudioContext();if(audio.state==='suspended')void audio.resume()}
-export function tone(hz=260,s=.55){
- if(!audio)return
- const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.value=hz;g.gain.value=.14;g.gain.exponentialRampToValueAtTime(.001,t+s)
- o.connect(g).connect(audio.destination);o.start();o.stop(t+s)
-}
 export const element=(id:string)=>document.getElementById(id)!
 export function controls(action:(key:string)=>void){
  const stick=element('touch')
  stick.innerHTML='<div id="stick" class="p-slot"><span id="thumb" class="p-paper"></span></div><div id="pads"></div>'
- const key=(e:KeyboardEvent)=>keys[e.key.toLowerCase()]||e.key.toLowerCase()
+ const key=(e:KeyboardEvent)=>mapped(keys[e.key.toLowerCase()]||e.key.toLowerCase())
  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target instanceof HTMLInputElement)return
  start();if(element('menu').childElementCount||key(e)==='escape'){if(key(e)==='escape')action('escape');return}
  if(key(e)===' '||key(e)==='enter')e.preventDefault()
  down.add(key(e));pressed.add(key(e))})
  addEventListener('keyup',e=>down.delete(key(e)))
  addEventListener('blur',clearInput)
- document.addEventListener('click',e=>{const a=(e.target as Element).closest<HTMLElement>('[data-act]');if(a){start();action(a.dataset.act!)}})
+ element('hud').addEventListener('pointerdown',e=>{const a=(e.target as Element).closest<HTMLElement>('[data-act]');if(a){e.preventDefault();start();action(a.dataset.act!)}})
+ document.addEventListener('click',e=>{if(element('hud').contains(e.target as Element)&&e.detail)return;const a=(e.target as Element).closest<HTMLElement>('[data-act]');if(a){start();action(a.dataset.act!)}})
  const move=(e:PointerEvent)=>{
  if(e.pointerId!==stickId)return
  const b=element('stick').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,m=Math.max(36,Math.hypot(x,y))
@@ -53,4 +50,28 @@ let last=''
 export function pads(...buttons:string[][]){
  const html=buttons.map(([k,t],i)=>`<button class="p-${i===buttons.length-1?'mustard':'ink'} t-body" data-key="${k}">${t}</button>`).join('')
  if(last!==html){element('pads').innerHTML=html;last=html}
+}
+let gx=0,gy=0
+const padKeys=['e','shift',' ','t','c','f','s','w','m','escape','','','l']
+const lastPressed=new Set<number>()
+export function pollPad(playing:boolean,action:(a:string)=>void){
+ const pad=navigator.getGamepads?.()[0]
+ if(!pad){gx=gy=0;return}
+ const axis=(a:number)=>Math.abs(a)<.17?0:a
+ gx=axis(pad.axes[0]);gy=axis(pad.axes[1])
+ padKeys.forEach((key,i)=>{
+ if(!key)return
+ if(pad.buttons[i]?.pressed){
+ if(!lastPressed.has(i)){
+ lastPressed.add(i)
+ if(key==='escape')action('escape')
+ else if(playing){down.add(key);pressed.add(key)}
+ else{
+ const buttons=[...document.querySelectorAll<HTMLButtonElement>('#menu button')],n=buttons.indexOf(document.activeElement as HTMLButtonElement)
+ if(key==='e')buttons[Math.max(0,n)]?.click()
+ else if(buttons.length)buttons[(n+1)%buttons.length].focus()
+ }
+ }
+ }else if(lastPressed.delete(i))down.delete(key)
+ })
 }

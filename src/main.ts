@@ -1,7 +1,7 @@
 import './ui/style.css'
 import {Timer} from 'three'
 import {panelCss} from './ui/pixel'
-import {axis,controls,element,held,tapped,pressed,tone,stickRun} from './ui/input'
+import {pollPad,axis,controls,element,held,tapped,pressed,tone,stickRun} from './ui/input'
 import {teaHud,menu,receipt,button,driveHud,shortcuts} from './ui/hud'
 import * as screens from './ui/screens'
 import {newSeed} from './jobs/rng'
@@ -33,6 +33,9 @@ import {album,tools,postcard} from './ui/album'
 import {spot,follow,weatherAtSea} from './sim/outing'
 import {OUTING,WEATHER,TOOLS} from './tuning'
 import {clock} from './sim/weather'
+import {mix} from './audio/music'
+import {png} from './ui/export'
+import {options,bindings,applyOptions,bind,type Option} from './ui/options'
 const dt=MOVE.tickS
 class Game{
  view:View
@@ -46,6 +49,10 @@ class Game{
  who='woman';season='spring';seed=newSeed();row!:Row;persist=this.store.persistent
  constructor(public map:MapData){this.view=new View(map)}
  async start(){
+ Object.assign(options,this.store.settings().options);Object.assign(bindings,this.store.settings().bindings)
+ applyOptions();this.view.resize()
+ document.addEventListener('visibilitychange',()=>mix())
+ if('serviceWorker' in navigator&&import.meta.env.PROD)void navigator.serviceWorker.register('./sw.js').catch(()=>{})
  this.routes=await (await fetch('./world/routes.json')).json()
  await this.view.start();this.timer.connect(document)
  controls(a=>this.action(a))
@@ -96,6 +103,26 @@ class Game{
  action(a:string){
  const r=this.r,p=this.p
  if(a==='escape'){if(this.playing)this.pause();else if(this.live&&this.ready&&!p.shift?.over)menu();else if(!this.live)this.title();return}
+ if(a==='credits')return screens.credits()
+ if(a==='options')return screens.settings()
+ if(a==='controls')return screens.remap()
+ if(a==='png'){void png(this.row);return}
+ if(a.startsWith('toggle-')){
+ const k=a.slice(7) as Option;options[k]=!options[k]
+ applyOptions();this.view.resize()
+ this.store.saveSettings({...this.store.settings(),options})
+ if(this.live&&(k==='safe'||k==='low'))void this.view.rebuild(p)
+ return screens.settings()
+ }
+ if(a.startsWith('key-')){
+ menu(screens.head('Press a key')+'Esc cancels.')
+ const assign=(e:KeyboardEvent)=>{
+ e.preventDefault();e.stopImmediatePropagation()
+ if(e.key!=='Escape'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)bind(a.slice(4),e.key.toLowerCase())
+ this.store.saveSettings({...this.store.settings(),bindings});screens.remap()
+ }
+ addEventListener('keydown',assign,{once:true,capture:true});return
+ }
  if(a==='album'){album(this.map.places,this.store.cards(),this.live,this.live&&!r.job);return}
  if(a.startsWith('view-')){
  const site=this.map.places[+a.slice(5)]
@@ -451,13 +478,13 @@ class Game{
  return this.jobHud(m)
  }
  loop=(ms:number)=>{
- requestAnimationFrame(this.loop);this.timer.update(ms)
- if(!this.playing||document.hidden)return
+ requestAnimationFrame(this.loop);this.timer.update(ms);pollPad(this.playing,a=>this.action(a))
+ if(!this.playing||document.hidden){mix();return}
  const p=this.p
  this.remainder+=Math.min(.2,this.timer.getDelta())
  while(this.remainder>=dt){this.ox=p.x;this.oz=p.z;this.update();pressed.clear();this.remainder-=dt;if(!this.playing)return}
  this.view.draw(p,this.ox+(p.x-this.ox)*this.remainder/dt,this.oz+(p.z-this.oz)*this.remainder/dt,held('f'))
- if(p.clock>=this.hudAt){this.hudAt=p.clock+1/VIEW.hudHz;element('hud').innerHTML=this.hud()}
+ if(p.clock>=this.hudAt){mix(p,this.view.region.near.kind==='forest');this.hudAt=p.clock+1/VIEW.hudHz;element('hud').innerHTML=this.hud()}
  }
 }
 document.head.appendChild(document.createElement('style')).textContent=panelCss()
