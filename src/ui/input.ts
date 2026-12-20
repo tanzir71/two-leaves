@@ -1,6 +1,7 @@
 export const down=new Set<string>(),pressed=new Set<string>()
 let sx=0,sy=0,stickId=-1
 export const axis=()=>[sx+Number(down.has('d'))-Number(down.has('a')),sy+Number(down.has('s'))-Number(down.has('w'))]
+export const stickRun=()=>Math.hypot(sx,sy)>.95
 export const held=(key:string)=>down.has(key)
 export const tapped=(key:string)=>pressed.has(key)
 export function clearInput(){sx=sy=0;down.clear();pressed.clear();stickId=-1}
@@ -36,7 +37,13 @@ export function controls(action:(key:string)=>void){
  if(b.id==='stick'){stickId=e.pointerId;move(e)}
  else{const k=b.dataset.key!;active.set(e.pointerId,k);pressed.add(k);down.add(k)}
  }
- stick.onpointermove=move
+ stick.onpointermove=e=>{move(e)
+ const key=active.get(e.pointerId)
+ if(key==='w'||key==='s'){
+ const v=e.clientY>element('pads').getBoundingClientRect().bottom-12?'s':'w'
+ if(key!==v){down.delete(key);down.add(v);active.set(e.pointerId,v)}
+ }
+ }
  stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{
  if(e.pointerId===stickId){stickId=-1;sx=sy=0;element('thumb').style.transform=''}
  const k=active.get(e.pointerId);if(k)down.delete(k);active.delete(e.pointerId)

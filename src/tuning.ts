@@ -51,3 +51,5 @@ export const TOOLS = {                              // bought once, in any order
 export const SAVE = { key: 'two-leaves', everyS: 20, keepRuns: 50, version: 1 };
 export const MOVE={tickS:1/60,runMs:5,walkRampS:.2,wadeM:4,shoalM:.6,scaleM:5,firstKg:13}
 export const VIEW={footM:30,boatM:46,cngM:40,fastM:74,shadowPx:2048,chartM:496,hudHz:10}
+export const ROADWAY={maxMs:15,reverseMs:5,steerDegS:95,fastSteerDegS:45,brakeMs2:9,rampS:2.6,offroadFactor:.4,pushMs:1.5,repairS:15,serviceM:20,enterM:5,closeM:1.5,safeS:1,spawnM:109,despawnM:162,assistM:600}
+export const DAY={durationS:1200,startHour:10}

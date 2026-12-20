@@ -5,7 +5,9 @@ import type {Actor} from '../sim/motion'
 import {type Shift,stateOf} from '../sim/tea'
 import type {MapData,Region} from '../world/map'
 import {VIEW} from '../tuning'
-export type Frame=Actor&{season:string,shift?:Shift,clock:number}
+import {load} from './terrain.js'
+import {roadLevel,type Travel} from '../sim/road'
+export type Frame=Travel&{season:string,shift?:Shift,clock:number}
 export type Prop=[string,number,number,number?,number?,number?]
 type Batch={scene:T.Group,bindings:{b:{age:number},m:T.InstancedMesh,i:number,state:string}[]}
 export class View{
@@ -15,6 +17,21 @@ export class View{
  sun=new T.DirectionalLight()
  hemi=new T.HemisphereLight()
  player!:T.Object3D
+ actors=new Map<string,T.Object3D>()
+ active=new Set<string>()
+ async actor(key:string,model:string){
+ const obj=await person({who:model})
+ if(!this.active.has(key)){this.actors.delete(key);return}
+ this.actors.set(key,obj);this.scene.add(obj)
+ }
+ show(id:string,model:string,x:number,y:number,z:number,yaw:number,scale=1.1){
+ const key=id+model
+ this.active.add(key)
+ if(!this.actors.has(key)){this.actors.set(key,new T.Group());void this.actor(key,model)}
+ const a=this.actors.get(key)!;a.visible=true;a.position.set(x,y,z);a.scale.setScalar(scale);a.rotation.y=yaw
+ return a
+ }
+ 
  region!:Region
  batch?:Batch
  x=0;z=0;generation=0;busy=false;lastLeaf=-1
@@ -28,13 +45,20 @@ export class View{
  }
  resize(){this.renderer.setSize(innerWidth,innerHeight);this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))}
  async start(){
- await initModels();this.player=await person({who:'picker_woman'});this.scene.add(this.player)
+ await initModels()
+ }
+ async picker(who:string){
+ if(this.player)this.scene.remove(this.player)
+ this.player=await person({who:who==='man'?'picker_man':'picker_woman'});this.scene.add(this.player)
  }
  async rebuild(p:Frame){
  const id=++this.generation;this.busy=true
- const x=Math.round(p.x/14)*14,z=Math.round(p.z/14)*14,size=140
+ const x=Math.round(p.x/14)*14,z=Math.round(p.z/14)*14,size=p.mode==='cng'?272:140
  const w=await this.world.region(x,z,330,p.season)
- const props:Prop[]=[]
+ const home=w.near,[bx,bz]=home.board
+ const props:Prop[]=[['job_board',bx+3,bz-3,45,1.3],['tea_stall',bx-8,bz-6,35],['cng_pump',bx+9,bz-4,20]]
+ if(home.id===0)props.push(['keane_bridge',home.x+2,home.z+4,0,.86,-1.5],['clock_tower',home.x-9,home.z-35,60,1.25],['market_stalls',home.x+24,home.z-44,30])
+ 
  const batch:Batch=await terrain(w,{x,z,size,mood:'day',people:[{x:p.x-x,z:p.z-z}],props},p.shift)
  if(id!==this.generation){disposeScene(batch.scene);return}
  if(this.batch){this.scene.remove(this.batch.scene);disposeScene(this.batch.scene)}
@@ -42,9 +66,14 @@ export class View{
  }
  draw(p:Frame,x:number,z:number,picking:boolean){
  if(!this.busy&&Math.hypot(x-this.x,z-this.z)>24)void this.rebuild(p)
- const w=this.region,t=p.clock,cam=this.camera,view=VIEW.footM,k=innerWidth/innerHeight
+ const w=this.region,t=p.clock,cam=this.camera,view=p.mode==='cng'?VIEW.cngM+(VIEW.fastM-VIEW.cngM)*Math.min(1,Math.abs(p.speed)/15):VIEW.footM,k=innerWidth/innerHeight
  const e=w.edge(x,z),road=w.road(x,z)[0]<0,base=Math.max(w.height(x,z),road&&e>-2?1.5:-.35)+(road?.32:0)
- const o=this.player;o.position.set(x,base,z);o.rotation.y=p.yaw
+ this.active.clear()
+ const car=p.mode==='cng'?p:p.car
+ if(Math.abs(car.x-x)<120&&Math.abs(car.z-z)<120)this.show('my','cng',car.x,roadLevel(w,car.x,car.z),car.z,car.yaw,1.28)
+ p.traffic.forEach((q,i)=>{if(Math.hypot(x-q.x,z-q.z)<110)this.show('traffic'+i,q.model,q.x,roadLevel(w,q.x,q.z),q.z,q.yaw)})
+ for(const [id,a] of this.actors)if(!this.active.has(id))a.visible=false
+ const o=this.player;o.visible=p.mode==='foot';o.position.set(x,base,z);o.rotation.y=p.yaw
  const swing=Math.sin(t*10)*Math.min(1,p.speed)*.55
  for(const a of ['l','r']){
  const d=a==='l'?1:-1

@@ -35,3 +35,21 @@ button,[data-act],#touch>*{pointer-events:auto;cursor:pointer;touch-action:manip
 }
 @media(max-width:560px){#hud [data-name="State"]{bottom:150px!important;white-space:nowrap}.tip{top:57%}}
 
+
+.wrap{flex-wrap:wrap}
+#menu article{max-width:min(530px,100%)}
+#menu article:has(.cover){position:absolute;inset:0;padding:0;border:none;max-width:none}
+.cover{width:100%;min-height:100%;background:var(--ink)}
+.dither{left:0;top:0;width:min(100%,1100px);height:100%}
+.brand{position:absolute;left:6%;top:49%;transform:translateY(-50%);align-items:start}
+.start{width:300px;margin-top:24px}
+.start>.btn,.start .wrap .btn{justify-content:flex-start;padding-left:12px}
+.start .wrap>.btn{flex:1}
+.credit{position:absolute;left:6%;bottom:22px;max-width:min(440px,70%)}
+#card{padding:12px}
+input{user-select:text;max-width:100%}
+#hud [data-act]{cursor:pointer}
+.shortcuts{position:absolute;right:24px;top:84px;display:flex;gap:4px}
+@media(max-height:580px){.brand{flex-direction:row!important;align-items:center;gap:28px}.brand>.must{display:none}.start{margin:0}.credit{bottom:6px}.shortcuts{right:10px;top:66px}}
+@media(max-width:600px){.brand{left:16px}.credit{bottom:34px}.shortcuts{top:124px;right:10px}}
+

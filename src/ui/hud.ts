@@ -1,3 +1,5 @@
+import type {Run} from '../jobs/run'
+import type {Travel} from '../sim/road'
 import * as P from './parts.js'
 import {C} from './pixel.js'
 import {type Point,type Region,dist,closest} from '../world/map'
@@ -19,15 +21,15 @@ export function mini(p:Point,w:Region,goal:Point,extra=''){
  const sections=w.near.sections?.map(s=>`<rect x="${xy(s.x,s.z)[0]-4}" y="${xy(s.x,s.z)[1]-4}" width="8" height="8" fill="${C.ink}"/>`).join('')||''
  return P.mini(`<svg width="124" height="124">${sections}${lines}${extra}<rect x="${58+(gx-62)/d}" y="${58+(gz-62)/d}" width="8" height="8" fill="${C.mustard}"/></svg>`)
 }
-export function teaHud(p:Point,S:Shift,w:Region,show:boolean,msg:string){
+export function teaHud(p:Point,S:Shift,w:Region,show:boolean,msg:string,r?:Run){
  const kg=inBasket(S),total=weighedKg(S)+kg,near=dist(p,S.weigh)<MOVE.scaleM,full=kg>S.capacityKg-.1
  const phase=(S.t-S.beat.last)%TEA.rhythm.beatS/TEA.rhythm.beatS
  const section=closest(p,w.near.sections||[]),tip=near&&kg>0
  pads([tip?'e':'t',tip?'Tip':'Scale'],['f','Pluck'])
  return P.place(w.near.en,section?'Section '+(w.near.sections!.indexOf(section)+1)+' · Fresh leaf is pale':'Return to the garden',w.near.bn)
- +P.score(Math.floor(total*12),'1.0')
+ +P.score((r?.score||0)+Math.floor(total*12),r?.streak.toFixed(1)||'1.0')
  +P.task(1,'Pluck '+S.target+' kg','Horn in '+time(S.shiftS-S.t),[total.toFixed(1)+' kg',total/S.target])
- +P.state({meters:[1],v:kg.toFixed(1),unit:'of '+S.capacityKg+' kg',gauge:['basket',kg/S.capacityKg,C.mint],note:kg?'Scale '+way(p,S.weigh):'Hold F beside a pale bush'})
+ +P.state({meters:[r?.needs.energy??1],v:kg.toFixed(1),unit:'of '+S.capacityKg+' kg',gauge:['basket',kg/S.capacityKg,C.mint],note:kg?'Scale '+way(p,S.weigh):'Hold F beside a pale bush'})
  +P.beat(Math.floor(phase*5)+1,(S.t-S.beat.last>1?1:Math.min(1.5,1+.04*S.beat.run)).toFixed(1),'left:51%;bottom:58%')
  +P.keys([['F','Hold to pluck or tap on beat'],['Shift','Run'],tip?['E','Tip']:['T','Scale']])
  +mini(p,w,S.weigh)+notice(msg||(tip?'E · Tip basket':show||full?'Weigh shed  '+way(p,S.weigh):''))
@@ -36,3 +38,14 @@ export function receipt(S:Shift){
  const s=slip(S)
  return `<div class="row sp g12"><h2 class="t-head">Weigh slip</h2>${P.body('Target '+S.target+' kg','mutp')}</div>${P.rule}<div class="row sp"><span class="t-big">${s.kg} kg</span>${P.chip('teal',P.title('Grade '+s.grade))}</div>${P.rule}`+P.row('Two leaves and a bud',s.fine+' kg')+P.row('Coarse leaf',s.coarse+' kg')+P.row('Spoiled',s.spoiled+' kg')+P.row('Rain deduction',s.wet+' kg')+P.row('Trips to the scale',s.trips)+P.rule
 }
+
+export const shortcuts=(more='')=>`<div class="shortcuts">${more}${button('pause','Ⅱ')}</div>`
+export function driveHud(p:Travel,r:Run,w:Region,msg:string,close:boolean,service:boolean,goal:Point=point(w.near.board),task='',more=''){
+ const car=p.mode==='cng',n=r.needs,can=close||car
+ const prompt=car?'Step out':close?'Drive':'CNG '+way(p,p.car)
+ const note=n.vehicle<=0?'Repair · '+Math.ceil(15-p.repair)+' s':n.fuel<=0?'Space · Ask for fuel':service?'R · Tea stall & pump':prompt
+ pads(...service?[['r','Stall']]:[],...can?[['e',car?'Exit':'Drive']]:[],...car?[[' ','Horn'],['w','Gas']]:[])
+ return P.place(w.near.en,p.season+' · '+r.money+' taka',w.near.bn)+P.score(r.score,r.streak.toFixed(1))+task+
+ P.state({meters:[n.energy,n.fuel,n.vehicle],v:Math.round(Math.abs(p.speed)*3.6),unit:'km/h',speed:Math.abs(p.speed)*6,note,low:Math.min(n.vehicle,n.energy,n.fuel)<.2})+P.keys([car?['W S','Gas / brake']:['WASD','Walk'],can?['E',prompt]:['Shift','Run'],service?['R','Stall']:['Esc','Pause']])+mini(p,w,goal,more)+notice(msg)
+}
+import {point} from '../world/map'
