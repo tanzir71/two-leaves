@@ -1,105 +1,516 @@
 @import './pixel.css';
-html,body{width:100%;height:100%;overflow:hidden;color:var(--paper);background:var(--ink);touch-action:none;user-select:none}
-#world,#game,#menu,#touch,#hud{position:absolute;inset:0}
-#game,#touch,#hud{pointer-events:none}
-#menu{display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(14,42,46,.28);padding:16px 16px 40px}
-#menu:empty,#game:has(#menu:not(:empty)) :is(#hud,#touch){display:none}
-article{display:flex;flex-direction:column;gap:12px;padding:12px 16px 16px;max-width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;min-width:min(346px,100%)}
-button,[data-act],#touch>*{pointer-events:auto;cursor:pointer;touch-action:manipulation}
-.btn{justify-content:center}
-.btn:active{transform:translateY(2px)}
-.btn:focus-visible,.btn:hover{outline:2px solid var(--paper);outline-offset:2px}
-.mark{z-index:100}
-#touch{display:none}
-#touch>div{touch-action:none}
-#thumb{pointer-events:none;position:absolute;left:26px;top:26px;width:44px;height:44px}
-#stick{position:absolute;bottom:24px;left:24px;width:112px;height:112px;opacity:.85}
-#pads{position:absolute;right:22px;bottom:34px;display:flex;gap:6px;align-items:end}
-#pads button{height:68px;min-width:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}
-[data-name="Beat"]{white-space:nowrap}
-.tip{left:50%;top:64%;transform:translateX(-50%);white-space:nowrap}
-@media(pointer:coarse),(max-width:900px),(max-height:520px){
- #touch{display:block}
- #hud [data-name="Keys"],#hud [data-name="Chart window"]{display:none}
- #hud [data-name="Place sign"]{left:10px!important;top:10px!important}
- #hud [data-name="Score"]{right:10px!important;top:10px!important}
- #hud [data-name="Job strip"]{top:10px!important}
- #hud [data-name="State"]{left:50%!important;bottom:8px!important;transform:translateX(-50%)}
- #hud [data-name="State"] .bar{display:none}
- #hud [data-name="State"] .col{gap:0}
- #hud [data-name="State"] .row:has(.bar){display:none}
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--paper);
+  background: var(--ink);
+  touch-action: none;
+  user-select: none;
 }
-@media(max-width:760px){
- #hud [data-name="Place sign"] .bn,#hud [data-name="Place sign"] .mut{display:none}
- #hud [data-name="Job strip"]{top:66px!important;white-space:nowrap}
+#world,
+#game,
+#menu,
+#touch,
+#hud {
+  position: absolute;
+  inset: 0;
 }
-@media(max-width:560px){#hud [data-name="State"]{bottom:150px!important;white-space:nowrap}.tip{top:57%}}
-
-
-.wrap{flex-wrap:wrap}
-#menu article{max-width:min(530px,100%)}
-#menu article:has(.cover){position:absolute;inset:0;padding:0;border:none;max-width:none}
-.cover{width:100%;min-height:100%;background:var(--ink)}
-.dither{left:0;top:0;width:min(100%,1100px);height:100%}
-.brand{position:absolute;left:6%;top:49%;transform:translateY(-50%);align-items:start}
-.start{width:300px;margin-top:24px}
-.start>.btn,.start .wrap .btn{justify-content:flex-start;padding-left:12px}
-.start .wrap>.btn{flex:1}
-.credit{position:absolute;left:6%;bottom:22px;max-width:min(440px,70%)}
-#card{padding:12px}
-input{user-select:text;max-width:100%}
-#hud [data-act]{cursor:pointer}
-.shortcuts{position:absolute;right:24px;top:84px;display:flex;gap:4px}
-@media(max-height:580px){.brand{flex-direction:row!important;align-items:center;gap:28px}.brand>.must{display:none}.start{margin:0}.credit{bottom:6px}.shortcuts{right:10px;top:66px}}
-@media(max-width:600px){.brand{left:16px}.credit{bottom:34px}.shortcuts{top:124px;right:10px}}
-
-
-.offer{width:100%;text-align:left;padding:4px;min-height:84px}
-.offer:hover{outline:2px solid var(--teal)}
-.map{position:relative;width:min(72vw,50vh,450px);aspect-ratio:600/520}
-.map>*{position:absolute;inset:0;width:100%;height:100%}
-#menu article{touch-action:pan-y}
-article>*{flex-shrink:0}
-
-
-.album{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(192px,100%),1fr));gap:8px}
-.album button{align-items:center;justify-content:center;min-height:82px}
-.album button:hover{outline:2px solid var(--teal)}
-
-
-:root{--safeB:env(safe-area-inset-bottom,0px);--safeR:env(safe-area-inset-right,0px);--safeL:env(safe-area-inset-left,0px);--safeT:env(safe-area-inset-top,0px)}
-#game{inset:var(--safeT) var(--safeR) var(--safeB) var(--safeL)}
-.mark{bottom:calc(12px + var(--safeB));right:calc(24px + var(--safeR))}
-article{overflow-wrap:anywhere}
-article a{color:var(--teal)}
-.clear,.clear *:not(svg,svg *){font-family:Arial,sans-serif;letter-spacing:0}
-.clear .t-title,.clear .btn{font-size:18.667px;font-weight:bold}
-.reduced *{animation:none!important;transition:none!important}
-.safe .red,.safe .blink{outline:2px solid var(--paper)}
-.safe [data-name="Meters"] .bar{border-bottom:2px solid var(--paper)}
-@media(min-width:2200px){#game,.mark{zoom:1.5}}
-@media(min-width:3300px){#game,.mark{zoom:2}}
-@media(max-width:900px),(max-height:520px){
- .shortcuts{top:72px;right:10px}
- .mark{right:calc(14px + var(--safeR));bottom:calc(6px + var(--safeB))}
- .start{gap:4px}.start .wrap{gap:4px}
- #hud [data-name="State"]{padding:0 4px!important;gap:6px}
- #hud [data-name="Place sign"] .bn{display:none}
- #hud [data-name="Job strip"] [data-name="Divider"],#hud [data-name="Job strip"] [data-name="Divider"]+span{display:none}
- #pads button{min-width:56px;height:60px}
- #pads{right:12px;gap:4px}
- .tip{max-width:55%;white-space:normal;text-align:center}
- #stick{left:12px;bottom:18px;width:100px;height:100px}
- #thumb{left:20px;top:20px}
+#game,
+#touch,
+#hud {
+  pointer-events: none;
 }
-@media(orientation:portrait) and (max-width:700px){
- .shortcuts{top:126px}
- #game:has(#menu:empty)::after{content:'Turn your phone sideways for a wider view';position:absolute;top:25%;left:50%;transform:translateX(-50%);background:var(--ink);padding:4px 10px;white-space:nowrap}
+#menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  background: rgba(14, 42, 46, 0.28);
+  padding: 16px 16px 40px;
 }
-@media(max-height:500px){
- .brand{top:44%}.start{width:300px}
- .start .wrap .btn{padding-left:4px}
- .credit{width:65%}
+#menu:empty,
+#game:has(#menu:not(:empty)) :is(#hud, #touch) {
+  display: none;
 }
-@media(max-height:380px){.credit{max-width:42%;left:2%}}
+article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px 16px;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-width: min(346px, 100%);
+}
+button,
+[data-act],
+#touch > * {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.btn {
+  justify-content: center;
+}
+.btn:active {
+  transform: translateY(2px);
+}
+.btn:focus-visible,
+.btn:hover {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+.mark {
+  z-index: 100;
+}
+#touch {
+  display: none;
+}
+#touch > div {
+  touch-action: none;
+}
+#thumb {
+  pointer-events: none;
+  position: absolute;
+  left: 26px;
+  top: 26px;
+  width: 44px;
+  height: 44px;
+}
+#stick {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  width: 112px;
+  height: 112px;
+  opacity: 0.85;
+}
+#pads {
+  position: absolute;
+  right: 22px;
+  bottom: 34px;
+  display: flex;
+  gap: 6px;
+  align-items: end;
+}
+#pads button {
+  height: 68px;
+  min-width: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  touch-action: none;
+}
+[data-name='Beat'] {
+  white-space: nowrap;
+}
+.tip {
+  left: 50%;
+  top: 64%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+@media (pointer: coarse), (max-width: 900px), (max-height: 520px) {
+  #touch {
+    display: block;
+  }
+  #hud [data-name='Keys'],
+  #hud [data-name='Chart window'] {
+    display: none;
+  }
+  #hud [data-name='Place sign'] {
+    left: 10px !important;
+    top: 10px !important;
+  }
+  #hud [data-name='Score'] {
+    right: 10px !important;
+    top: 10px !important;
+  }
+  #hud [data-name='Job strip'] {
+    top: 10px !important;
+  }
+  #hud [data-name='State'] {
+    left: 50% !important;
+    bottom: 8px !important;
+    transform: translateX(-50%);
+  }
+  #hud [data-name='State'] .bar {
+    display: none;
+  }
+  #hud [data-name='State'] .col {
+    gap: 0;
+  }
+  #hud [data-name='State'] .row:has(.bar) {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #hud [data-name='Place sign'] .bn,
+  #hud [data-name='Place sign'] .mut {
+    display: none;
+  }
+  #hud [data-name='Job strip'] {
+    top: 66px !important;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 560px) {
+  #hud [data-name='State'] {
+    bottom: 150px !important;
+    white-space: nowrap;
+  }
+  .tip {
+    top: 57%;
+  }
+}
 
+.wrap {
+  flex-wrap: wrap;
+}
+#menu article {
+  max-width: min(530px, 100%);
+}
+#menu article:has(.cover) {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  max-width: none;
+}
+.cover {
+  width: 100%;
+  min-height: 100%;
+  background: var(--ink);
+}
+.dither {
+  left: 0;
+  top: 0;
+  width: min(100%, 900px);
+  height: 100%;
+}
+.brand {
+  position: absolute;
+  left: 6%;
+  top: 49%;
+  transform: translateY(-50%);
+  align-items: start;
+}
+.start {
+  width: 300px;
+  margin-top: 24px;
+}
+.start > .btn,
+.start .wrap .btn {
+  justify-content: flex-start;
+  padding-left: 12px;
+}
+.start .wrap > .btn {
+  flex: 1;
+}
+.credit {
+  position: absolute;
+  left: 6%;
+  bottom: 22px;
+  max-width: min(440px, 70%);
+}
+#card {
+  padding: 12px;
+}
+input {
+  user-select: text;
+  max-width: 100%;
+}
+#hud [data-act] {
+  cursor: pointer;
+}
+.shortcuts {
+  position: absolute;
+  right: 24px;
+  top: 84px;
+  display: flex;
+  gap: 4px;
+}
+@media (max-height: 580px) {
+  .brand {
+    flex-direction: row !important;
+    align-items: center;
+    gap: 28px;
+  }
+  .brand > .must {
+    display: none;
+  }
+  .start {
+    margin: 0;
+  }
+  .credit {
+    bottom: 6px;
+  }
+  .shortcuts {
+    right: 10px;
+    top: 66px;
+  }
+}
+@media (max-width: 600px) {
+  .brand {
+    left: 16px;
+  }
+  .credit {
+    bottom: 34px;
+  }
+  .shortcuts {
+    top: 124px;
+    right: 10px;
+  }
+}
+
+.offer {
+  width: 100%;
+  text-align: left;
+  padding: 4px;
+  min-height: 84px;
+}
+.offer:hover {
+  outline: 2px solid var(--teal);
+}
+.map {
+  position: relative;
+  width: min(72vw, 50vh, 450px);
+  aspect-ratio: 600/520;
+}
+.map > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#menu article {
+  touch-action: pan-y;
+}
+article > * {
+  flex-shrink: 0;
+}
+
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(192px, 100%), 1fr));
+  gap: 8px;
+}
+.album button {
+  align-items: center;
+  justify-content: center;
+  min-height: 82px;
+}
+.album button:hover {
+  outline: 2px solid var(--teal);
+}
+
+:root {
+  --safeB: env(safe-area-inset-bottom, 0px);
+  --safeR: env(safe-area-inset-right, 0px);
+  --safeL: env(safe-area-inset-left, 0px);
+  --safeT: env(safe-area-inset-top, 0px);
+}
+#game {
+  inset: var(--safeT) var(--safeR) var(--safeB) var(--safeL);
+}
+.mark {
+  bottom: calc(12px + var(--safeB));
+  right: calc(24px + var(--safeR));
+}
+article {
+  overflow-wrap: anywhere;
+}
+article a {
+  color: var(--teal);
+}
+.clear,
+.clear *:not(svg, svg *) {
+  font-family: Arial, sans-serif;
+  letter-spacing: 0;
+}
+.clear .t-title,
+.clear .btn {
+  font-size: 18.667px;
+  font-weight: bold;
+}
+.reduced * {
+  animation: none !important;
+  transition: none !important;
+}
+.safe .red,
+.safe .blink {
+  outline: 2px solid var(--paper);
+}
+.safe [data-name='Meters'] .bar {
+  border-bottom: 2px solid var(--paper);
+}
+@media (min-width: 2200px) {
+  #game,
+  .mark {
+    zoom: 1.5;
+  }
+}
+@media (min-width: 3300px) {
+  #game,
+  .mark {
+    zoom: 2;
+  }
+}
+@media (max-width: 900px), (max-height: 520px) {
+  .shortcuts {
+    top: 72px;
+    right: 10px;
+  }
+  .mark {
+    right: calc(14px + var(--safeR));
+    bottom: calc(6px + var(--safeB));
+  }
+  .start {
+    gap: 4px;
+  }
+  .start .wrap {
+    gap: 4px;
+  }
+  #hud [data-name='State'] {
+    padding: 0 4px !important;
+    gap: 6px;
+  }
+  #hud [data-name='Place sign'] .bn {
+    display: none;
+  }
+  #hud [data-name='Job strip'] [data-name='Divider'],
+  #hud [data-name='Job strip'] [data-name='Divider'] + span {
+    display: none;
+  }
+  #pads button {
+    min-width: 56px;
+    height: 60px;
+  }
+  #pads {
+    right: 12px;
+    gap: 4px;
+  }
+  .tip {
+    max-width: 55%;
+    white-space: normal;
+    text-align: center;
+  }
+  #stick {
+    left: 12px;
+    bottom: 18px;
+    width: 100px;
+    height: 100px;
+  }
+  #thumb {
+    left: 20px;
+    top: 20px;
+  }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  .shortcuts {
+    top: 126px;
+  }
+  #game:has(#menu:empty)::after {
+    content: 'Turn your phone sideways for a wider view';
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 500px) {
+  .brand {
+    top: 44%;
+  }
+  .start {
+    width: 300px;
+  }
+  .start .wrap .btn {
+    padding-left: 4px;
+  }
+  .credit {
+    width: 65%;
+  }
+}
+@media (max-height: 380px) {
+  .credit {
+    max-width: 42%;
+    left: 2%;
+  }
+}
+
+@media (max-height: 520px) {
+  article:has(.offer) {
+    padding: 6px 10px 10px;
+    gap: 4px;
+    min-width: min(500px, 100%);
+  }
+  .offer {
+    min-height: 62px;
+    padding: 0;
+  }
+  .offer > .col {
+    gap: 0;
+  }
+  .offer > .row {
+    max-height: 56px;
+  }
+  article:has(.offer) > .wrap {
+    position: sticky;
+    bottom: 0;
+    background: var(--paper);
+    padding-top: 4px;
+  }
+}
+
+@media (max-height: 520px) {
+  article:has(.offer) {
+    gap: 2px;
+    padding: 2px 8px 8px;
+  }
+  .offer .t-body {
+    line-height: 18px;
+  }
+  .offer > span:first-child {
+    height: 44px !important;
+  }
+  .offer {
+    border-width: 6px;
+    min-height: 56px;
+  }
+  article:has(.offer) > .wrap {
+    position: static;
+    padding: 0;
+  }
+}
+
+@media (max-width: 900px), (max-height: 520px) {
+  #hud:has([data-name='Beat']) [data-name='Job strip'] .t-title {
+    white-space: nowrap;
+  }
+  #hud [data-name='State'] .stairs,
+  #hud [data-name='State'] span[style*='height:26px'] {
+    display: none;
+  }
+  #hud:has([data-name='Tag']) [data-name='Chart window'] {
+    display: block;
+    left: 12px !important;
+    top: 148px !important;
+    transform: scale(0.65);
+    transform-origin: top left;
+  }
+  #hud:has([data-name='Tag']) [data-name='State'] .t-body:last-child {
+    display: none;
+  }
+  #hud [data-name='Job strip'] {
+    max-width: 44vw;
+  }
+}

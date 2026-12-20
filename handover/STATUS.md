@@ -55,3 +55,13 @@ Done. Four 80-bar scores, effects, new render detail levels, safe areas, clear t
 Decisions. The built-in browser showed that Suno was out of monthly credits. Music and sound effects use original Web Audio synthesis instead. Offline play requires the background cache to finish. The title image and all sprites are from the supplied UI.
 
 Next. Port and run the full test suite, play on desktop and phone sizes, fix issues and report remaining gaps.
+
+## 8. Verify missions, saves, seasonal navigation and offline play
+
+Done. Built the static game and ported the supplied mission and map suite. The suite passed 2,304 offers across 24 places and 17,820 jobs, including 9,753 big jobs. Nine additional tests cover movement, damage, repairs, saves and seasonal navigation. All 50 applicable route and season pairs passed sampling with the game's shoreline wobble. Both approaches and all eight beds at each stone site are connected after adjusting the boat targets.
+
+Browser results. Two 60-second Playwright drives at 1440 × 810 and 844 × 390 passed reload, resume and offline play in Chromium. Short checks also passed in Chrome, Edge, Firefox and WebKit. A separate run collected all 24 postcards, carried them across the end of a run and saved the share card as a PNG. That test shortened the bus cut. Mid-shift and mid-watch reloads kept the basket and load. The storage-blocked practice shift worked. Seven phone-sized samples peaked at 74 draw calls and 143,546 triangles. Ten simulated camera paths sampled 300 positions each and averaged 75% to 100% enterable area in the ground-plane projection.
+
+Changes. Fixed offline asset matching, phone actions, the trail start, camera framing, distant tea geometry and posed people. A few original coordinates are on sand, across disconnected shallows or beyond the border. The game projects raid approach points and postcard stops onto accessible cells. The source map is unchanged. The night watch requires active participation. The original reference archive stays local, with map attribution, sources and bake scripts in the repository.
+
+Next. Real-device frame rates, iPhone Safari and Android Chrome still need hands-on checks. The phone measurements use desktop browser emulation. First-time player difficulty, the minimum reaction time of every hazard, continuous five-minute visual coverage and the absence of allocations in every frame remain unconfirmed. Some crowd, wildlife, seasonal hazards and crew animation are simplified. The cultural and language review in open-gaps.md remains outstanding.

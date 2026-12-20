@@ -6,15 +6,22 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "tsx tests/missions.mjs && tsx --test tests/*.test.ts",
+    "play": "tsx tests/browser.ts",
+    "framing": "tsx tests/framing.ts",
+    "album": "tsx tests/album.ts",
+    "resume": "tsx tests/resume.ts"
   },
   "dependencies": {
     "three": "0.187.0"
   },
   "devDependencies": {
     "@types/three": "0.187.0",
-    "vite": "^8.0.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.7.0",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.0",
-    "prettier": "^3.7.0"
+    "vite": "^8.0.0"
   }
 }

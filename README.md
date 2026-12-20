@@ -28,7 +28,7 @@ Saves stay in this browser. Use **Saves** to export a backup before clearing sit
 
 ## About me
 
-I’m [Tanzir Rahman](https://tanziro.com). I make browser games about places in Bangladesh. In [Rangamati](https://github.com/tanzir71/rangamati), you ferry people across Kaptai Lake. In [Kuakata](https://github.com/tanzir71/kuakata), you go fishing on the coast. For Two Leaves, I wanted a walk through a tea garden to come down to one small decision. Is there time for another row?
+I’m [Tanzir Rahman](https://tanziro.com). I make browser games about places in Bangladesh. In [Rangamati](https://github.com/tanzir71/rangamati), you ferry people across Kaptai Lake. In [Kuakata](https://github.com/tanzir71/kuakata), you go fishing on the coast. In Two Leaves, a walk through the tea garden comes down to one small decision. Is there time for another row?
 
 ## Development
 
@@ -37,4 +37,11 @@ Install Node.js 24, then run `npm ci` and `npm run dev`. The production build us
 [Credits and map licences](handover/credits.md) · [Milestone log](handover/STATUS.md)
 
 The map uses data from OpenStreetMap contributors, Overture Maps, ESA WorldCover, EC JRC/Google and Mapzen. Geography, wages and travel times have been adapted for play.
+
+
+## Checks
+
+Run `npm test` for the seeded missions, map data, movement, saves and seasonal routing. Run `npm run framing` for the ten simulated camera paths.
+
+For browser checks, install the Playwright browsers with `npx playwright install chromium firefox webkit`. Build and run `npm run preview -- --port 4382`, then use `npm run play`, `npm run resume` and `npm run album` in another terminal. Override `PLAY_URL` to check a different deployment. Browser captures go into the ignored `test-results/` directory.
 

@@ -1,2 +1,14 @@
 _to_delete/
 node_modules/
+
+test-results/
+*.log
+
+
+# Original local design archive. Runtime assets live in public/ and src/.
+START_HERE.md
+reference/
+handover/screens/
+handover/tools/*
+!handover/tools/map/
+
